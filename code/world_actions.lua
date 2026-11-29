@@ -30,13 +30,11 @@ local viewActions={['view.rotate-left']=true,['view.rotate-right']=true,
 local replayFocus={['camera.focus.lord']=true,['camera.cycle.lords']=true,
   ['camera.cycle.signposts']=true}
 
-function M:observeReplayRotation(cancel,pending)
+function M:observeReplayRotation(pending)
   local a=self.adapter
   pending=pending or a.pendingRotation()
-  if pending~=self.replayRotation then self.replayRotation=nil end
-  if pending~=8 and ((cancel and self.replayRotation) or a.replayStopped()) then
+  if pending~=8 and a.replayStopped() then
     a.rotate(8)
-    self.replayRotation=nil
     return 8
   end
   return pending
@@ -163,19 +161,17 @@ function M:dispatch(id,context,nativeBinding,event)
   end
   if id=='view.rotate-left' or id=='view.rotate-right' or id=='view.toggle-zoom' then
     if context.state=='replay' then
-      s.pendingRotation=self:observeReplayRotation(false,s.pendingRotation)
+      s.pendingRotation=self:observeReplayRotation(s.pendingRotation)
     end
     if s.rightHeld~=0 or s.pendingRotation~=8 then return false end
     if id=='view.toggle-zoom' then
       if not integer(s.zoom,0,1) then return false end
       a.zoom(1-s.zoom)
     else
-      local replay=context.state=='replay'
-      if replay and not a.replayTicking() then return false end
+      if context.state=='replay' and not a.replayTicking() then return false end
       if not integer(s.rotation,0,6) or s.rotation%2~=0 then return false end
       local rotation=(s.rotation+(id=='view.rotate-left' and 2 or 6))%8
       a.rotate(rotation)
-      if replay then self.replayRotation=rotation end
     end
     return true
   end

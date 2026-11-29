@@ -5,9 +5,6 @@ local empty = {}
 local M = {}
 M.__index = M
 
-local replayRotationKeys = {[0x58]='view.rotate-left',[0x43]='view.rotate-right'}
-local replayRotationArrows = {[0x25]='view.rotate-left',[0x27]='view.rotate-right'}
-
 -- Native adapter owns eligibility resolution, validated action submission and
 -- cancellation of local holds. It must not generate messages through GetMainProc.
 function M.new(catalog, bindings, adapter)
@@ -163,26 +160,6 @@ local function dispatch(self,id,context,nativeBinding,event)
   self.dispatching=false
   if not ok then self:block(id,result);self:barrier() end
   return ok,result
-end
-
-local function replayFallback(self,context,event,physical)
-  if not context or context.state~='replay' or context.modal~=''
-      or event.kind~='down' or event.repeated~=false or event.button or event.wheel
-      or type(event.value)~='number'
-      or event.win==true or Binding.system(event) then return false end
-  local key,mods=event.value,event.mods
-  local rotation=replayRotationKeys[key]
-    or (type(mods)=='number' and mods%2==1 and replayRotationArrows[key])
-  if not rotation then return false end
-  local held=self.held[physical]
-  if held then held.consumed=true end
-  if not self.blocked and not event.altgr then
-    local now=self:readContext()
-    if Context.same(context,now) and Context.allows(self.catalog.actions[rotation],now) then
-      dispatch(self,rotation,now,false,event)
-    end
-  end
-  return true
 end
 
 local function route(self,event,physical,context)
@@ -352,13 +329,11 @@ function M:handle(event)
       or event.scan ~= math.floor(event.scan) or type(event.extended) ~= 'boolean'
   )) then
     self:barrier()
-    return replayFallback(self,self:readContext(),event)
+    return false
   end
   local physical = Binding.physical(event.scan,event.extended,event.button,event.wheel)
   local context = self:refresh()
-  local consumed,forwarded=route(self,event,physical,context)
-  if not consumed and replayFallback(self,context,event,physical) then return true end
-  return consumed,forwarded
+  return route(self,event,physical,context)
 end
 
 return M

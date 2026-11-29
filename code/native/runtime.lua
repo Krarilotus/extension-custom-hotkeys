@@ -77,7 +77,7 @@ function M.start(language)
       if lowering then lowering:release() end
       if quickslot then quickslot:cancel() end
       if cursor then cursor:cancel() end
-      if worldActions then worldActions:observeReplayRotation(true) end
+      if worldActions then worldActions:observeReplayRotation() end
     end,
     cancelPointerHold=function() if cursor then cursor.adapter.cancel() end end,
     exclusive=function() return quickslot~=nil and quickslot.active==true end,

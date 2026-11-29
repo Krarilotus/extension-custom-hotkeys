@@ -9,7 +9,7 @@ return {
   {id='menu.build.farms',action=A.buildCategoryAction,parameter=40,textGroup=8,text=127,help=327807,verb='open'},
   {id='menu.build.food',action=A.buildCategoryAction,parameter=25,textGroup=8,text=213,help=393431,verb='open'},
   {id='menu.build.weapons',action=A.buildCategoryAction,parameter=28,textGroup=8,text=214,help=458968,verb='open'},
-  {id='unit.control.patrol',panels={'61'},action=A.toolbarAction,parameter=34,textGroup=8,text=199,help=65737,verb='choose'},
+  {id='unit.control.patrol',panels={'61'},action=A.toolbarAction,parameter=34,textGroup=8,text=199,help=65737,verb='choose',replay=true},
   {id='unit.control.engineer-build',panels={'61'},action=A.toolbarAction,parameter=291,textGroup=8,text=291,help=65819,verb='choose'},
   {id='unit.control.build-back',panels={'61'},action=A.toolbarAction,parameter=292,textGroup=8,text=292,help=65820,verb='choose'},
   {id='unit.control.arab-ballista',panels={'61'},action=A.toolbarAction,parameter=358,textGroup=8,text=322,help=65904,verb='choose'},
