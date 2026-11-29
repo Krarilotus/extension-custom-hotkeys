@@ -20,10 +20,10 @@ local entries={{id='view.lower-buildings',contexts=world,states=worldCameraState
   {id='view.toggle-interface',contexts={'game.build','editor.map'},states=cameraStates,command=false,
   default={scan=15,extended=false,mods=1}},
   {id='hotkeys.open',contexts=all,
-  states={'menu','live-sp','live-mp'},command=false,default={scan=88,extended=false,mods=0}},
-  {id='menu.next',contexts=navigation,states={'menu','live-sp','live-mp','replay'},command=false,replayOptions=true,
+  states={'menu','live-sp','live-mp','replay'},command=false,default={scan=88,extended=false,mods=0}},
+  {id='menu.next',contexts=navigation,states={'menu','live-sp','live-mp','replay'},command=false,
     default={scan=15,extended=false,mods=0}},
-  {id='menu.previous',contexts=navigation,states={'menu','live-sp','live-mp','replay'},command=false,replayOptions=true,
+  {id='menu.previous',contexts=navigation,states={'menu','live-sp','live-mp','replay'},command=false,
     default={scan=15,extended=false,mods=2}},
   {id='menu.activate',contexts=parents,states={'menu'},command=false,
     default={scan=28,extended=false,mods=0}},
@@ -70,7 +70,8 @@ end
 for _,id in ipairs({'target.up','target.down','target.left','target.right',
     'target.fine.up','target.fine.down','target.fine.left','target.fine.right','target.center',
     'target.confirm','target.cancel'}) do
-  entries[#entries+1]={id=id,contexts=world,states={'live-sp','live-mp'},
+  local click=id=='target.confirm' or id=='target.cancel'
+  entries[#entries+1]={id=id,contexts=world,states=click and {'live-sp','live-mp'} or worldCameraStates,
     command=id=='target.confirm',default=false}
 end
 for _,pan in ipairs({{'up',17},{'left',30},{'down',31},{'right',32}}) do
@@ -89,7 +90,7 @@ end
 for _,building in ipairs(require('code/building_actions')) do
   for _,verb in ipairs(building.bookmark and {'menu.focus.','menu.open.','camera.return.'} or {'menu.open.'}) do
     local mods=verb=='menu.focus.' and (building.focusMods or 0) or (verb=='menu.open.' and 1 or 2)
-    entries[#entries+1]={id=verb..building.name,contexts=world,states={'live-sp','live-mp'},command=false,
+    entries[#entries+1]={id=verb..building.name,contexts=world,states=worldCameraStates,command=false,
       default=building.scan and {scan=building.scan,extended=false,mods=mods} or false}
   end
 end

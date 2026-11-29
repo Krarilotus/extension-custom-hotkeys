@@ -63,7 +63,7 @@ function M.start(language)
       return worldActions:dispatch(id,context,nativeBinding,event)
     end,
     canRecover=function(c)
-      return c and c.state~='replay' and (c.owner:sub(1,5)=='menu.' or (scene.current.paused~=1
+      return c and (c.owner:sub(1,5)=='menu.' or (scene.current.paused~=1
         and (c.owner=='game.build' or c.owner=='game.status')))
     end,
     recover=function() return view:open() end,

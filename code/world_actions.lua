@@ -47,10 +47,15 @@ function M:dispatch(id,context,nativeBinding,event)
   if not context or not Context.same(context,Context.resolve(a.resolve())) then return false end
   local bookmarkVerb,bookmark=id:match('^camera%.bookmark%.(%a+)%.([0-9])$')
   local focus=id:match('^camera%.group%.([0-9])$')
+  local verb,name=id:match('^(camera%.return%.)(.+)$')
+  if not verb then verb,name=id:match('^(menu%.%a+%.)(.+)$') end
+  local spec=buildings[name]
+  local buildingView=spec and (verb=='menu.open.'
+    or spec.bookmark and (verb=='menu.focus.' or verb=='camera.return.'))
   if context.owner=='editor.map' then
     if context.state~='editor' or not viewActions[id] then return false end
   elseif context.state=='spectator' or context.state=='replay' then
-    if not (viewActions[id] or (context.state=='replay' and (bookmark or focus or replayFocus[id])))
+    if not (viewActions[id] or (context.state=='replay' and (bookmark or focus or replayFocus[id] or buildingView)))
         or (context.owner~='game.build' and context.owner~='game.status') then return false end
   elseif (context.state~='live-sp' and context.state~='live-mp') or not context.authority
       or (context.owner~='game.build' and context.owner~='game.status') then return false end
@@ -183,17 +188,13 @@ function M:dispatch(id,context,nativeBinding,event)
         or not integer(s.tribe,0,(A.tribeCapacity-1)) or s.tribeOwner~=s.player then return false end
     a.stance(s.tribe,stances[id]);return true
   end
-  local verb,name=id:match('^(camera%.return%.)(.+)$')
-  if not verb then verb,name=id:match('^(menu%.%a+%.)(.+)$') end
-  local spec=buildings[name]
-  if spec and verb=='camera.return.' and spec.bookmark then
+  if buildingView and verb=='camera.return.' then
     local tile=a.bookmark(spec)
     if not integer(tile,0,159999) then return false end
     a.focusTile(tile)
     if s.screen==16 then a.buildScreen() end
     a.bookmark(spec,-1);return true
-  end
-  if spec and (verb=='menu.open.' or verb=='menu.focus.' and spec.bookmark) then
+  elseif buildingView then
     local b=a.building(spec,s.player)
     if not b or not integer(b.id,1,1999) or b.owner~=s.player then return false end
     local matching=false
