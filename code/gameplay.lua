@@ -37,16 +37,18 @@ end
 -- Recorder may restore multiplayer mode 2 while playing a replay.
 function M.resolve(s,ownedModal)
   local replay=s.recorderState=='replay'
-  local options=ownedModal~=nil and ownedModal==s.modal and Dialog.owns(s)
+  local ownsModal=ownedModal~=nil and ownedModal==s.modal
+  local options=ownsModal and Dialog.owns(s)
   local load=ownedModal==9 and Load.owns(s)
-  local pausedMap=s.paused==1 and s.modal==-1 and s.sliding==0
+  local pausedView=s.paused==1 and s.sliding==0
+    and (s.modal==-1 or (ownsModal and not options and not load))
   if ((ownedModal==5 or ownedModal==2025) and not options) or (ownedModal==9 and not load)
-      or not M.live(s,options or load or pausedMap,s.screen==14 and not options and not load,replay)
-      or (s.modal~=-1 and (ownedModal==nil or s.modal~=ownedModal))
+      or not M.live(s,options or load or pausedView,s.screen==14 and not options and not load,replay)
+      or (s.modal~=-1 and not ownsModal)
       or not require('code/modal_context').background(s)
       or (s.textModal~=0 and not options and not load) or s.textEditor~=0 then return nil end
 
-  local viewOnly=replay or pausedMap or s.playerDead~=0 or s.playerDisabled~=0
+  local viewOnly=replay or pausedView or s.playerDead~=0 or s.playerDisabled~=0
   return {owner=options and 'game.options' or load and 'game.load'
       or (s.screen==14 and (s.sliding==1 and 'game.build.slide' or 'game.build') or 'game.status'),
     state=replay and 'replay' or viewOnly and 'spectator' or s.synchronyMode==1 and 'live-mp' or 'live-sp',
