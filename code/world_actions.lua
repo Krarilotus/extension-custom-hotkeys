@@ -27,15 +27,19 @@ function M:groupBuilding(group,player)
 end
 local viewActions={['view.rotate-left']=true,['view.rotate-right']=true,
   ['view.toggle-zoom']=true,['view.toggle-interface']=true}
+local replayFocus={['camera.focus.lord']=true,['camera.cycle.lords']=true,
+  ['camera.cycle.signposts']=true}
 
-function M:observeReplayRotation(cancel)
-  if self.replayRotation==nil then return end
+function M:observeReplayRotation(cancel,pending)
   local a=self.adapter
-  if a.pendingRotation()~=self.replayRotation then self.replayRotation=nil
-  elseif cancel or not a.replayTicking() then
+  pending=pending or a.pendingRotation()
+  if pending~=self.replayRotation then self.replayRotation=nil end
+  if pending~=8 and ((cancel and self.replayRotation) or a.replayStopped()) then
     a.rotate(8)
     self.replayRotation=nil
+    return 8
   end
+  return pending
 end
 
 function M:dispatch(id,context,nativeBinding,event)
@@ -45,11 +49,10 @@ function M:dispatch(id,context,nativeBinding,event)
   if context.owner=='editor.map' then
     if context.state~='editor' or not viewActions[id] then return false end
   elseif context.state=='spectator' or context.state=='replay' then
-    if not (viewActions[id] or (context.state=='replay' and bookmark))
+    if not (viewActions[id] or (context.state=='replay' and (bookmark or replayFocus[id])))
         or (context.owner~='game.build' and context.owner~='game.status') then return false end
   elseif (context.state~='live-sp' and context.state~='live-mp') or not context.authority
       or (context.owner~='game.build' and context.owner~='game.status') then return false end
-  self:observeReplayRotation()
   local s=a.snapshot()
   if id:sub(1,8)=='pointer.' then
     if not a.pointerAllowed(event and event.position) then
@@ -154,6 +157,9 @@ function M:dispatch(id,context,nativeBinding,event)
     return true
   end
   if id=='view.rotate-left' or id=='view.rotate-right' or id=='view.toggle-zoom' then
+    if context.state=='replay' then
+      s.pendingRotation=self:observeReplayRotation(false,s.pendingRotation)
+    end
     if s.rightHeld~=0 or s.pendingRotation~=8 then return false end
     if id=='view.toggle-zoom' then
       if not integer(s.zoom,0,1) then return false end

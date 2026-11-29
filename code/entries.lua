@@ -5,6 +5,7 @@ for _,screen in ipairs(require('code/menu_screens')) do
 end
 all[#all+1]='game.build';all[#all+1]='game.status'
 local world={'game.build','game.status'}
+local worldCameraStates={'live-sp','live-mp','replay'}
 local cameraContexts={'game.build','game.status','editor.map'}
 local cameraStates={'editor',(table.unpack or unpack)(require('code/context').worldViewStates)}
 parents[#parents+1]='menu.options';parents[#parents+1]='menu.load'
@@ -50,7 +51,7 @@ end
 for slot=0,9 do
   for _,verb in ipairs({'assign','recall'}) do
     entries[#entries+1]={id='camera.bookmark.'..verb..'.'..slot,contexts=world,
-      states={'live-sp','live-mp','replay'},command=false,
+      states=worldCameraStates,command=false,
       default={scan=slot==0 and 11 or slot+1,extended=false,mods=verb=='assign' and 6 or 5}}
   end
 end
@@ -80,7 +81,9 @@ for _,action in ipairs({{'camera.cycle.signposts',31,4},
     {'camera.focus.lord',38,0},{'camera.cycle.lords',38,2},
     {'unit.stance.stand-ground',16,0},{'unit.stance.defensive',17,4},
     {'unit.stance.aggressive',18,0}}) do
-  entries[#entries+1]={id=action[1],contexts=world,panels=action[1]:sub(1,12)=='unit.stance.' and {'61','62'} or nil,states={'live-sp','live-mp'},command=action[1]:sub(1,5)=='unit.',
+  local stance=action[1]:sub(1,12)=='unit.stance.'
+  entries[#entries+1]={id=action[1],contexts=world,panels=stance and {'61','62'} or nil,
+    states=stance and {'live-sp','live-mp'} or worldCameraStates,command=stance,
     default={scan=action[2],extended=false,mods=action[3]}}
 end
 for _,building in ipairs(require('code/building_actions')) do

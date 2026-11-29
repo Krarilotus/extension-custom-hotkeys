@@ -77,6 +77,10 @@ function M.new(scene,view,pointer,pointerClick)
     end,
     rotate=function(value) rotate(ffi.cast('void *',A.buildingView),value) end,
     pendingRotation=function() return i(A.pendingRotation) end,
+    replayStopped=function()
+      local _,_,playing=scene.recorderInputState()
+      return playing==false or (playing==true and i(A.paused)~=0)
+    end,
     replayTicking=function()
       local s=scene.current
       return s.recorderState=='replay' and s.replayPlaying and s.paused==0

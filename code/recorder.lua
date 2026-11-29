@@ -23,6 +23,7 @@ function M.connect(modules,extensions)
           and generation==math.floor(generation) then
         if state.blocked==true and type(state.replayViewReady)=='boolean' then
           if state.replayViewReady then return generation,'replay',state.status=='playing' end
+          if state.mode=='play' then return generation,'blocked',false end
           return generation,'blocked'
         end
         return generation
