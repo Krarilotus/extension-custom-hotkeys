@@ -45,7 +45,7 @@ for group=0,9 do
     command=false,default={scan=group==0 and 11 or group+1,extended=false,mods=1}}
   entries[#entries+1]={id='unit.group.recall.'..group,contexts=world,states={'live-sp','live-mp'},
     command=true,default={scan=group==0 and 11 or group+1,extended=false,mods=0}}
-  entries[#entries+1]={id='camera.group.'..group,contexts=world,states={'live-sp','live-mp'},
+  entries[#entries+1]={id='camera.group.'..group,contexts=world,states=worldCameraStates,
     command=false,default={scan=group==0 and 11 or group+1,extended=false,mods=4}}
 end
 for slot=0,9 do

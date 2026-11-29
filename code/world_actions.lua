@@ -46,10 +46,11 @@ function M:dispatch(id,context,nativeBinding,event)
   local a=self.adapter
   if not context or not Context.same(context,Context.resolve(a.resolve())) then return false end
   local bookmarkVerb,bookmark=id:match('^camera%.bookmark%.(%a+)%.([0-9])$')
+  local focus=id:match('^camera%.group%.([0-9])$')
   if context.owner=='editor.map' then
     if context.state~='editor' or not viewActions[id] then return false end
   elseif context.state=='spectator' or context.state=='replay' then
-    if not (viewActions[id] or (context.state=='replay' and (bookmark or replayFocus[id])))
+    if not (viewActions[id] or (context.state=='replay' and (bookmark or focus or replayFocus[id])))
         or (context.owner~='game.build' and context.owner~='game.status') then return false end
   elseif (context.state~='live-sp' and context.state~='live-mp') or not context.authority
       or (context.owner~='game.build' and context.owner~='game.status') then return false end
@@ -81,7 +82,6 @@ function M:dispatch(id,context,nativeBinding,event)
     return false
   end
   local recall=id:match('^unit%.group%.recall%.([0-9])$')
-  local focus=id:match('^camera%.group%.([0-9])$')
   local cycle=id=='unit.group.next' and 1 or (id=='unit.group.previous' and -1 or nil)
   if recall or focus or cycle then
     local group,first
@@ -99,7 +99,12 @@ function M:dispatch(id,context,nativeBinding,event)
       if not first and recall and nativeBinding then return 'native' end
       first=first or a.group(group,s.player)
     end
-    if not first then return false end
+    if not first then
+      -- Alt+number can still recall a native bookmark on the replay map.
+      if focus and context.state=='replay' and event and event.mods==4
+          and event.value==0x30+group then return 'pass' end
+      return false
+    end
     if first.uid then
       if focus or (s.screen==16 and s.building==first.id) then a.focus(first.x+2,first.y+2)
       else a.openBuilding(first.id) end
