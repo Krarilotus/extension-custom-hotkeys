@@ -125,9 +125,9 @@ invalid, duplicate or late registration. Registration lasts for the process.
   recovery chord remain reserved.
 - `callback(context,event)` runs the action. Return true for a successful
   action. An action without `release` can return `'pass'` to leave this
-  input to the game. During a replay, native unit and command shortcuts remain
-  blocked and rotation shortcuts follow playback's rotation rules. The callback
-  owns any feedback, such as a sound. Optional
+  input to the game. Recorder applies its own replay input rules downstream.
+  Replay rotation shortcuts use the playback guard. The callback owns any
+  feedback, such as a sound. Optional
   `release()` pairs with a keyboard or mouse-button hold and runs after
   key-up, focus loss, a context transition or a binding change.
   Bare modifiers and wheel holds are outside this API.

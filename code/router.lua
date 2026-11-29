@@ -7,7 +7,6 @@ M.__index = M
 
 local replayRotationKeys = {[0x58]='view.rotate-left',[0x43]='view.rotate-right'}
 local replayRotationArrows = {[0x25]='view.rotate-left',[0x27]='view.rotate-right'}
-local stanceKeys = {[0x51]=true,[0x57]=true,[0x45]=true}
 
 -- Native adapter owns eligibility resolution, validated action submission and
 -- cancellation of local holds. It must not generate messages through GetMainProc.
@@ -96,19 +95,20 @@ function M:apply(bindings,options)
         local states=self.index[key][owner] or {}
         self.index[key][owner]=states
         for state in pairs(action.states) do
-          -- Compile each key's disjoint native panels on Apply. Input retains
-          -- constant-time lookup and never enumerates inactive menus.
-          local scope=states[state] or {panels={},modals={}}
-          states[state]=scope
-          if action.panels or action.modals then
-            local slots=action.panels and scope.panels or scope.modals
-            for value in pairs(action.panels or action.modals) do
-              assert(not slots[value],'binding.conflict')
-              slots[value]=action
+          if Context.inState(action,owner,state) then
+            -- Compile disjoint panels on Apply for constant-time input lookup.
+            local scope=states[state] or {panels={},modals={}}
+            states[state]=scope
+            if action.panels or action.modals then
+              local slots=action.panels and scope.panels or scope.modals
+              for value in pairs(action.panels or action.modals) do
+                assert(not slots[value],'binding.conflict')
+                slots[value]=action
+              end
+            else
+              assert(not scope.any,'binding.conflict')
+              scope.any=action
             end
-          else
-            assert(not scope.any,'binding.conflict')
-            scope.any=action
           end
         end
       end
@@ -167,20 +167,16 @@ end
 
 local function replayFallback(self,context,event,physical)
   if not context or context.state~='replay' or context.modal~=''
-      or event.kind~='down' or event.button or event.wheel or type(event.value)~='number'
+      or event.kind~='down' or event.repeated~=false or event.button or event.wheel
+      or type(event.value)~='number'
       or event.win==true or Binding.system(event) then return false end
   local key,mods=event.value,event.mods
   local rotation=replayRotationKeys[key]
     or (type(mods)=='number' and mods%2==1 and replayRotationArrows[key])
-  -- Top-row and keypad digits select or assign groups. Ctrl+Alt uses camera bookmarks.
-  local group=(key>=0x30 and key<=0x39 or key>=0x60 and key<=0x69) and mods~=5 and mods~=7
-  local panel=stanceKeys[key] and context.screen=='14' and Context.panel(context)
-  -- F4 through F10 submit taunts in skirmish mode. Recorder owns F3.
-  local taunt=context.mode==3 and key>=0x73 and key<=0x79
-  if not rotation and not group and panel~='61' and panel~='62' and not taunt then return false end
+  if not rotation then return false end
   local held=self.held[physical]
   if held then held.consumed=true end
-  if rotation and event.repeated==false and not self.blocked and not event.altgr then
+  if not self.blocked and not event.altgr then
     local now=self:readContext()
     if Context.same(context,now) and Context.allows(self.catalog.actions[rotation],now) then
       dispatch(self,rotation,now,false,event)

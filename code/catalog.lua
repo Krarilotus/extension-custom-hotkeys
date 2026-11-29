@@ -32,7 +32,9 @@ function M.new(entries, nativeBindings)
     local contexts = set(entry.contexts)
     local states = set(entry.states, {menu=true, ['live-sp']=true, ['live-mp']=true, spectator=true, editor=true, replay=true})
     assert(contexts and states and type(entry.command) == 'boolean', 'action.context')
-    assert(not entry.command or not (states.menu or states.spectator or states.editor or states.replay), 'action.command-state')
+    assert(not entry.replayOptions or (contexts['game.options'] and states.replay),'action.replay-options')
+    assert(not entry.command or not (states.menu or states.spectator or states.editor
+      or (states.replay and not entry.replayOptions)), 'action.command-state')
     local behavior = entry.behavior or 'press'
     assert(behavior == 'press' or behavior == 'hold-local', 'action.behavior')
     assert(not entry.command or behavior == 'press', 'action.command-repeat')
@@ -41,7 +43,7 @@ function M.new(entries, nativeBindings)
     local panels=entry.panels and assert(set(entry.panels),'action.panels') or nil
     local a = {id=entry.id, contexts=contexts, states=states, panels=panels,
       command=entry.command, behavior=behavior, default=default, label=entry.label or entry.id,
-      extension=entry.extension,
+      extension=entry.extension,replayOptions=entry.replayOptions,
       labels=entry.labels,category=entry.category,
       modals=entry.modals and assert(set(entry.modals),'action.modals') or nil}
     actions[a.id], ordered[#ordered+1] = a, a

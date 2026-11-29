@@ -20,17 +20,18 @@ local entries={{id='view.lower-buildings',contexts=world,states={'live-sp','live
   default={scan=15,extended=false,mods=1}},
   {id='hotkeys.open',contexts=all,
   states={'menu','live-sp','live-mp'},command=false,default={scan=88,extended=false,mods=0}},
-  {id='menu.next',contexts=navigation,states={'menu','live-sp','live-mp'},command=false,
+  {id='menu.next',contexts=navigation,states={'menu','live-sp','live-mp','replay'},command=false,replayOptions=true,
     default={scan=15,extended=false,mods=0}},
-  {id='menu.previous',contexts=navigation,states={'menu','live-sp','live-mp'},command=false,
+  {id='menu.previous',contexts=navigation,states={'menu','live-sp','live-mp','replay'},command=false,replayOptions=true,
     default={scan=15,extended=false,mods=2}},
   {id='menu.activate',contexts=parents,states={'menu'},command=false,
     default={scan=28,extended=false,mods=0}},
-  {id='game.menu.activate',contexts={'game.build','game.status','game.options','game.load'},states={'live-sp','live-mp'},command=true,
+  {id='game.menu.activate',contexts={'game.build','game.status','game.options','game.load'},
+    states={'live-sp','live-mp','replay'},command=true,replayOptions=true,
     default={scan=28,extended=false,mods=0}}}
 for _,adjust in ipairs({{'decrease',75},{'increase',77}}) do
   entries[#entries+1]={id='menu.'..adjust[1],contexts={'menu.options','game.options'},
-    states={'menu','live-sp','live-mp'},command=false,
+    states={'menu','live-sp','live-mp','replay'},command=false,replayOptions=true,
     default={scan=adjust[2],extended=true,mods=0}}
 end
 for _,id in ipairs({'primary','secondary','select','order','select-add','order-queued'}) do
@@ -49,7 +50,7 @@ end
 for slot=0,9 do
   for _,verb in ipairs({'assign','recall'}) do
     entries[#entries+1]={id='camera.bookmark.'..verb..'.'..slot,contexts=world,
-      states={'live-sp','live-mp'},command=false,
+      states={'live-sp','live-mp','replay'},command=false,
       default={scan=slot==0 and 11 or slot+1,extended=false,mods=verb=='assign' and 6 or 5}}
   end
 end

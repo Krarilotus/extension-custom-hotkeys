@@ -41,10 +41,12 @@ end
 function M:dispatch(id,context,nativeBinding,event)
   local a=self.adapter
   if not context or not Context.same(context,Context.resolve(a.resolve())) then return false end
+  local bookmarkVerb,bookmark=id:match('^camera%.bookmark%.(%a+)%.([0-9])$')
   if context.owner=='editor.map' then
     if context.state~='editor' or not viewActions[id] then return false end
   elseif context.state=='spectator' or context.state=='replay' then
-    if not viewActions[id] or (context.owner~='game.build' and context.owner~='game.status') then return false end
+    if not (viewActions[id] or (context.state=='replay' and bookmark))
+        or (context.owner~='game.build' and context.owner~='game.status') then return false end
   elseif (context.state~='live-sp' and context.state~='live-mp') or not context.authority
       or (context.owner~='game.build' and context.owner~='game.status') then return false end
   self:observeReplayRotation()
@@ -62,7 +64,6 @@ function M:dispatch(id,context,nativeBinding,event)
     end
     return a.pointerClick(button,context)
   end
-  local bookmarkVerb,bookmark=id:match('^camera%.bookmark%.(%a+)%.([0-9])$')
   if bookmark then
     bookmark=tonumber(bookmark)
     if bookmarkVerb=='assign' then

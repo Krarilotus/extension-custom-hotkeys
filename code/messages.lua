@@ -77,6 +77,7 @@ function M.new(router, nextProc, modifierState, ownsWindow, exclusiveInput)
       debts[hwnd] = debt or {}
       debt = debts[hwnd]
       if kind == 'down' and not repeated then debt[physical] = nil end
+      local nativeRelease=not button and kind=='up' and debt[physical]==false
       local entered = false
       local ok, consumed,forwarded = pcall(function()
         local modifiers = modifierState()
@@ -86,27 +87,35 @@ function M.new(router, nextProc, modifierState, ownsWindow, exclusiveInput)
           composing=modifiers.composing,value=wparam,position=button and lparam or nil}
         entered = true
         local routed,target=router:handle(event)
+        if nativeRelease then return false end
         if routed then return true,target end
         -- Editor mouse controls retain their native UI handler. Mouse capture
         -- is already exclusive in the router, before this keyboard-only path.
         if not button and exclusiveInput and exclusiveInput(event)==true then return true end
         -- An exclusive editor may close before its release/character arrives.
         -- Keep that gesture suppressed until the next fresh down.
-        return debt[physical]~=nil
+        return not not debt[physical]
       end)
       if not ok then
         stop()
         -- If routing began, a native action may already have happened.
         -- Never retry that activation via the original message handler.
-        if entered or debt[physical] then debt[physical] = true; return 0 end
+        if not nativeRelease and (entered or debt[physical]) then
+          if debt[physical]~=false then debt[physical]=true end
+          return 0
+        end
       end
-      if ok and consumed then
-        debt[physical]=kind=='down' and forwarded or true
+      if nativeRelease then debt[physical]=nil
+      elseif ok and consumed then
+        if debt[physical]~=false then debt[physical]=kind=='down' and forwarded or true end
         if forwarded then
           local translated,flags=Mouse.forward(message,wparam,button,forwarded,kind,double)
           return nextProc(priority,hwnd,translated,flags,lparam)
         end
         return 0
+      elseif not button and kind=='down' then
+        -- A native down owns its release even if a repeat or modal consumes input.
+        debt[physical]=false
       end
     end
     if message==0x200 and debt then
