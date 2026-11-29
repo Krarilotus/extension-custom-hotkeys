@@ -76,6 +76,11 @@ function M.new(scene,view,pointer,pointerClick)
       clearGroup(owner,group);assignGroup(owner,group,tribe)
     end,
     rotate=function(value) rotate(ffi.cast('void *',A.buildingView),value) end,
+    pendingRotation=function() return i(A.pendingRotation) end,
+    replayTicking=function()
+      local s=scene.current
+      return s.recorderState=='replay' and s.replayPlaying and s.paused==0
+    end,
     zoom=function(value)
       zoom(viewport,value)
       -- The original Z branch marks both render surfaces dirty after setup.

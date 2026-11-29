@@ -27,7 +27,7 @@ function M:snapshot()
     width=read(A.screenWidth),height=read(A.screenHeight),sliding=read(A.toolbarSliding),
     focused=self.platform:focused(),composing=self.platform.composing,
     platformGeneration=self.platform.generation}
-  s.inputGeneration,s.recorderState=self.recorderInputState()
+  s.inputGeneration,s.recorderState,s.replayPlaying=self.recorderInputState()
   -- Send/Request can clear the primary modal while leaving the text manager's
   -- last ally dialog ID behind. Preserve every actual text or modal owner.
   if (s.screen==14 or s.screen==16) and s.mode~=1 and s.modal==-1

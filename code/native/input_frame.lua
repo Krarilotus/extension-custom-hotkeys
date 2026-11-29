@@ -9,8 +9,10 @@ function M.install(cursor,router,camera,quickslot,lowering,navigation,worldActio
   local function advance()
     if worldActions and worldActions.hasBookmarks then worldActions:observeLifetime() end
     if navigation and navigation.pending then navigation:beforeFrame() end
-    if camera.count>0 or (lowering and lowering.active) or router.pointerHolds>0 or router.localHolds>0 then
+    local rotating=worldActions and worldActions.replayRotation~=nil
+    if rotating or camera.count>0 or (lowering and lowering.active) or router.pointerHolds>0 or router.localHolds>0 then
       local context=router:refresh()
+      if rotating then worldActions:observeReplayRotation(not context) end
       if camera.count>0 then camera:beforeFrame(context) end
       if lowering and lowering.active then lowering:beforeFrame(context) end
     end
@@ -20,7 +22,7 @@ function M.install(cursor,router,camera,quickslot,lowering,navigation,worldActio
   result.callback=ffi.cast('void (__cdecl *)(void *)',function(mouse)
     if (not cursor.pending and camera.count==0 and not (quickslot and quickslot.active)
         and not (lowering and lowering.active) and not (navigation and navigation.pending)
-        and not (worldActions and worldActions.hasBookmarks)
+        and not (worldActions and (worldActions.hasBookmarks or worldActions.replayRotation~=nil))
         and router.pointerHolds==0 and router.localHolds==0) or mouse~=nativeMouse then return end
     local ok,err=pcall(advance)
     if not ok then

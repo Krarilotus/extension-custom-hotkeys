@@ -28,6 +28,16 @@ end
 local viewActions={['view.rotate-left']=true,['view.rotate-right']=true,
   ['view.toggle-zoom']=true,['view.toggle-interface']=true}
 
+function M:observeReplayRotation(cancel)
+  if self.replayRotation==nil then return end
+  local a=self.adapter
+  if a.pendingRotation()~=self.replayRotation then self.replayRotation=nil
+  elseif cancel or not a.replayTicking() then
+    a.rotate(8)
+    self.replayRotation=nil
+  end
+end
+
 function M:dispatch(id,context,nativeBinding,event)
   local a=self.adapter
   if not context or not Context.same(context,Context.resolve(a.resolve())) then return false end
@@ -37,6 +47,7 @@ function M:dispatch(id,context,nativeBinding,event)
     if not viewActions[id] or (context.owner~='game.build' and context.owner~='game.status') then return false end
   elseif (context.state~='live-sp' and context.state~='live-mp') or not context.authority
       or (context.owner~='game.build' and context.owner~='game.status') then return false end
+  self:observeReplayRotation()
   local s=a.snapshot()
   if id:sub(1,8)=='pointer.' then
     if not a.pointerAllowed(event and event.position) then
@@ -147,8 +158,12 @@ function M:dispatch(id,context,nativeBinding,event)
       if not integer(s.zoom,0,1) then return false end
       a.zoom(1-s.zoom)
     else
+      local replay=context.state=='replay'
+      if replay and not a.replayTicking() then return false end
       if not integer(s.rotation,0,6) or s.rotation%2~=0 then return false end
-      a.rotate((s.rotation+(id=='view.rotate-left' and 2 or 6))%8)
+      local rotation=(s.rotation+(id=='view.rotate-left' and 2 or 6))%8
+      a.rotate(rotation)
+      if replay then self.replayRotation=rotation end
     end
     return true
   end

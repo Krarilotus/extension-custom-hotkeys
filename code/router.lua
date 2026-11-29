@@ -5,6 +5,28 @@ local empty = {}
 local M = {}
 M.__index = M
 
+-- Pause belongs to the game. Recorder owns F3 and the speed keys.
+local replayKeys = {[0x13]=true,[0x72]=true,
+  [0x6b]=true,[0x6d]=true,[0xbb]=true,[0xbd]=true}
+local replayChars = {[27]=true,[43]=true,[45]=true,[61]=true,[95]=true,[42]=true}
+local function suppressReplayKey(context,event,held)
+  if not context or context.state~='replay' or event.button or event.wheel
+      or type(event.value)~='number' or event.win==true or Binding.system(event) then return false end
+  local key=event.value
+  if event.kind=='char' then return not replayChars[key] end
+  if event.kind~='down' or Binding.modifier(event.scan) or replayKeys[key] then return false end
+  -- Escape opens the pause menu on the map. On the status screen it can
+  -- close the selected building before reaching that branch.
+  if key==0x1b and (context.screen~='16' or context.modal~='') then return false end
+  -- Plain and Shift arrows pan. The native Ctrl+Up alias also zooms.
+  if key>=0x25 and key<=0x28
+      and (event.mods==0 or event.mods==2 or key==0x26 and (event.mods==1 or event.mods==3)) then
+    return false
+  end
+  if held then held.consumed=true end
+  return true
+end
+
 -- Native adapter owns eligibility resolution, validated action submission and
 -- cancellation of local holds. It must not generate messages through GetMainProc.
 function M.new(catalog, bindings, adapter)
@@ -153,20 +175,7 @@ function M:refresh()
   return current
 end
 
-function M:handle(event)
-  if self.dispatching then
-    return event.kind == 'down' or event.kind == 'up' or event.kind == 'char'
-  end
-  if event.kind == 'barrier' then self:barrier(); return false end
-  if (event.wheel and (not Binding.wheels[event.wheel] or type(event.delta)~='number' or event.delta==0))
-      or (event.button and not Binding.buttons[event.button]) or (not event.button and not event.wheel and
-      (type(event.scan) ~= 'number' or event.scan < 1 or event.scan > 127
-      or event.scan ~= math.floor(event.scan) or type(event.extended) ~= 'boolean'
-  )) then
-    self:barrier(); return false
-  end
-  local physical = Binding.physical(event.scan,event.extended,event.button,event.wheel)
-  local context = self:refresh()
+local function route(self,event,physical,context)
   local held = self.held[physical]
   if event.kind == 'up' then
     if held and held.forwarded then self.pointerHolds=self.pointerHolds-1 end
@@ -322,6 +331,26 @@ function M:handle(event)
     held.forwarded=result;return true,result
   end
   return true
+end
+
+function M:handle(event)
+  if self.dispatching then
+    return event.kind == 'down' or event.kind == 'up' or event.kind == 'char'
+  end
+  if event.kind == 'barrier' then self:barrier(); return false end
+  if (event.wheel and (not Binding.wheels[event.wheel] or type(event.delta)~='number' or event.delta==0))
+      or (event.button and not Binding.buttons[event.button]) or (not event.button and not event.wheel and
+      (type(event.scan) ~= 'number' or event.scan < 1 or event.scan > 127
+      or event.scan ~= math.floor(event.scan) or type(event.extended) ~= 'boolean'
+  )) then
+    local suppressed=suppressReplayKey(self:readContext(),event)
+    self:barrier(); return suppressed
+  end
+  local physical = Binding.physical(event.scan,event.extended,event.button,event.wheel)
+  local context = self:refresh()
+  local consumed,forwarded=route(self,event,physical,context)
+  if not consumed and suppressReplayKey(context,event,self.held[physical]) then return true end
+  return consumed,forwarded
 end
 
 return M

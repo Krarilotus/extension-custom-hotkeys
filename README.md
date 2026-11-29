@@ -112,8 +112,9 @@ invalid, duplicate or late registration. Registration lasts for the process.
 
 - `context={kind='world'}` selects the live game map. Set `view=true` for
   local camera or view actions that should also work after defeat, on the paused
-  map, and in Recorder playback when the replay world is ready. These actions
-  must only change the local view. Use `{kind='panel',tab=number}` for a narrower
+  map, and in Recorder playback when Recorder reports a ready replay world.
+  Replay rotation requires running playback. These actions must only change
+  the local view. Use `{kind='panel',tab=number}` for a narrower
   native toolbar tab or `{kind='editor'}` for the map editor canvas. `{kind='modal',id=number}`
   matches a verified native Options or Load modal. The modal owner checks its
   own controls. Native text entry and editor tools keep their own input.
