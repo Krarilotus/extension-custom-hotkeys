@@ -323,7 +323,7 @@ local function route(self,event,physical,context)
     ok,result = dispatch(self,chosen.id,now,nativeBinding,event)
     if not ok then break end
   end
-  if ok and result=='pass' then
+  if ok and result=='pass' and chosen.extension then
     held.consumed=false
     if event.wheel then self.wheelPending=nil end
     return false

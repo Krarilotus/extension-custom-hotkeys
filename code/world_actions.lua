@@ -99,12 +99,7 @@ function M:dispatch(id,context,nativeBinding,event)
       if not first and recall and nativeBinding then return 'native' end
       first=first or a.group(group,s.player)
     end
-    if not first then
-      -- Alt+number can still recall a native bookmark on the replay map.
-      if focus and context.state=='replay' and event and event.mods==4
-          and event.value==0x30+group then return 'pass' end
-      return false
-    end
+    if not first then return false end
     if first.uid then
       if focus or (s.screen==16 and s.building==first.id) then a.focus(first.x+2,first.y+2)
       else a.openBuilding(first.id) end

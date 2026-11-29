@@ -11,7 +11,7 @@ local cameraStates={'editor',(table.unpack or unpack)(require('code/context').wo
 parents[#parents+1]='menu.options';parents[#parents+1]='menu.load'
 local navigation={'game.build','game.status','game.options','game.load'}
 for _,owner in ipairs(parents) do navigation[#navigation+1]=owner end
-local entries={{id='view.lower-buildings',contexts=world,states={'live-sp','live-mp'},command=false,
+local entries={{id='view.lower-buildings',contexts=world,states=worldCameraStates,command=false,
   behavior='hold-local',default={scan=47,extended=false,mods=0}},
   {id='game.quickload',contexts=world,states={'live-sp'},command=false,
   default={scan=38,extended=false,mods=1}},
