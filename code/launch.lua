@@ -28,7 +28,7 @@ function M.prepare(modulePath,registry)
       nativeAddresses=function() return addresses end,
       extensionActions=function() return definitions end,
       dispatchExtension=function(id,phase,context,event) return registry.dispatch(id,phase,context,event) end,
-      recorderInputGeneration=function() return recorder and recorder.read() or 0 end,
+      recorderInputState=function() return recorder.read() end,
       installInputFrame=function(callback) return require('code/input_patch').install(core,callback) end,
       menuAddress=function(id)
         local p=access.manager.lookupMenu(id)

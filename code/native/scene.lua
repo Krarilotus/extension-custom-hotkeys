@@ -11,9 +11,9 @@ local function read(address) return tonumber(ffi.cast('int32_t *',address)[0]) e
 -- positive native eligibility records before entering this table.
 local menus={}
 for _,screen in ipairs(require('code/menu_screens')) do menus[screen[1]]=screen[2] end
-function M.new(platform,recorderInputGeneration)
-  assert(type(recorderInputGeneration)=='function','recorder.input-reader')
-  return setmetatable({platform=platform,generation=0,recorderInputGeneration=recorderInputGeneration},M)
+function M.new(platform,recorderInputState)
+  assert(type(recorderInputState)=='function','recorder.input-reader')
+  return setmetatable({platform=platform,generation=0,recorderInputState=recorderInputState},M)
 end
 function M:snapshot()
   local s={screen=read(A.screen),tab=read(A.tab),subtab=read(A.subtab),
@@ -26,8 +26,8 @@ function M:snapshot()
     textModal=read(A.textModal),textEditor=read(A.textEditor),
     width=read(A.screenWidth),height=read(A.screenHeight),sliding=read(A.toolbarSliding),
     focused=self.platform:focused(),composing=self.platform.composing,
-    platformGeneration=self.platform.generation,
-    inputGeneration=self.recorderInputGeneration()}
+    platformGeneration=self.platform.generation}
+  s.inputGeneration,s.recorderState=self.recorderInputState()
   -- Send/Request can clear the primary modal while leaving the text manager's
   -- last ally dialog ID behind. Preserve every actual text or modal owner.
   if (s.screen==14 or s.screen==16) and s.mode~=1 and s.modal==-1
@@ -55,7 +55,7 @@ function M:resolve(editor)
   if signature~=self.signature then self.signature=signature;self.generation=self.generation+1 end
   self.current=s
   local options,load=Dialog.owns(s),Load.owns(s)
-  if not s.focused or self.platform.composing or s.delay~=-1 or s.newPlayer~=0
+  if s.recorderState=='blocked' or not s.focused or self.platform.composing or s.delay~=-1 or s.newPlayer~=0
       or (s.textModal~=0 and not options and not load) or s.textEditor~=0 or not Modal.background(s) then return nil end
   local ownedModal=editor and editor.opened and editor.parentScreen==s.screen and editor.modalID or nil
   if not ownedModal and options then ownedModal=s.modal end
@@ -63,7 +63,7 @@ function M:resolve(editor)
   -- Only the two map viewports in GameMode2::GM_EDITOR own camera keys.
   local mapEditor=s.mode==1 and (s.screen==12 or s.screen==14) and s.modal==-1 and s.sliding==0
   local world=s.mode~=1 and require('code/native/gameplay').resolve(s,ownedModal) or nil
-  if not world and not menus[s.screen] and not mapEditor then return nil end
+  if not world and (s.recorderState=='replay' or not menus[s.screen] and not mapEditor) then return nil end
   local owner,focus=world and world.owner or mapEditor and 'editor.map' or 'menu.'..menus[s.screen],''
   if not world and options then owner='menu.options' end
   if not world and load then owner='menu.load' end

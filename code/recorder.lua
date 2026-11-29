@@ -1,4 +1,4 @@
--- Optional Recorder input generation and transition notifications.
+-- Optional Recorder input state and transition notifications.
 local M={}
 function M.connect(modules,extensions)
   local active=false
@@ -13,7 +13,12 @@ function M.connect(modules,extensions)
       local state=recorder:getInputState()
       local generation=type(state)=='table' and state.generation
       if type(generation)=='number' and generation>=0 and generation<=9007199254740991
-          and generation==math.floor(generation) then return generation end
+          and generation==math.floor(generation) then
+        if state.blocked==true then
+          return generation,state.replayViewReady==true and 'replay' or 'blocked'
+        end
+        return generation
+      end
       return 0
     end
   end

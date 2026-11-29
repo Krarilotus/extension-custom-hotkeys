@@ -20,7 +20,7 @@ function M.start(language)
   end
   local platform=Platform.new(tonumber(ffi.cast('int32_t *',A.gameWindow)[0]))
   local catalog=Catalog.production(remote.interface.extensionActions())
-  local scene=Scene.new(platform,function() return remote.interface.recorderInputGeneration() end)
+  local scene=Scene.new(platform,function() return remote.interface.recorderInputState() end)
   local function extensionAction(id,phase,context,event)
     local info=context and {owner=context.owner,panel=context.panel,modal=context.modal,
       screen=context.screen,state=context.state,authority=context.authority}
@@ -63,7 +63,7 @@ function M.start(language)
       return worldActions:dispatch(id,context,nativeBinding,event)
     end,
     canRecover=function(c)
-      return c and (c.owner:sub(1,5)=='menu.' or (scene.current.paused~=1
+      return c and c.state~='replay' and (c.owner:sub(1,5)=='menu.' or (scene.current.paused~=1
         and (c.owner=='game.build' or c.owner=='game.status')))
     end,
     recover=function() return view:open() end,

@@ -25,16 +25,16 @@ function M:groupBuilding(group,player)
       or b.x~=saved.x or b.y~=saved.y then self.buildingGroups[group]=nil;return nil end
   return b
 end
-local editorView={['view.rotate-left']=true,['view.rotate-right']=true,
+local viewActions={['view.rotate-left']=true,['view.rotate-right']=true,
   ['view.toggle-zoom']=true,['view.toggle-interface']=true}
 
 function M:dispatch(id,context,nativeBinding,event)
   local a=self.adapter
   if not context or not Context.same(context,Context.resolve(a.resolve())) then return false end
   if context.owner=='editor.map' then
-    if context.state~='editor' or not editorView[id] then return false end
-  elseif context.state=='spectator' then
-    if not editorView[id] or (context.owner~='game.build' and context.owner~='game.status') then return false end
+    if context.state~='editor' or not viewActions[id] then return false end
+  elseif context.state=='spectator' or context.state=='replay' then
+    if not viewActions[id] or (context.owner~='game.build' and context.owner~='game.status') then return false end
   elseif (context.state~='live-sp' and context.state~='live-mp') or not context.authority
       or (context.owner~='game.build' and context.owner~='game.status') then return false end
   local s=a.snapshot()
