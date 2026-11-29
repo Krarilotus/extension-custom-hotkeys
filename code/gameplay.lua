@@ -19,7 +19,7 @@ function M.live(s,allowPaused,allowBuildSlide,allowReplay)
       or s.halted~=0 or (s.sliding~=0 and not (allowBuildSlide and s.sliding==1))
       or s.newPlayer~=0 or s.delay~=-1
       or s.focused~=true or s.composing~=false
-      or not integer(s.player,1,8)
+      or not integer(s.player,0,8)
       or not integer(s.playerDead,-2147483648,2147483647) or not integer(s.playerDisabled,-2147483648,2147483647)
       or not integer(s.selectedCount,0,A.unitCapacity) or not integer(s.selectedLast,0,(A.unitCapacity-1))
       or not integer(s.tribe,0,(A.tribeCapacity-1))
@@ -48,7 +48,8 @@ function M.resolve(s,ownedModal)
       or not require('code/modal_context').background(s)
       or (s.textModal~=0 and not options and not load) or s.textEditor~=0 then return nil end
 
-  local viewOnly=replay or pausedView or s.playerDead~=0 or s.playerDisabled~=0
+  -- Player 0: a match without a human lord (UCP2 Legacy's AI-only spectator mode).
+  local viewOnly=replay or pausedView or s.player==0 or s.playerDead~=0 or s.playerDisabled~=0
   return {owner=options and 'game.options' or load and 'game.load'
       or (s.screen==14 and (s.sliding==1 and 'game.build.slide' or 'game.build') or 'game.status'),
     state=replay and 'replay' or viewOnly and 'spectator' or s.synchronyMode==1 and 'live-mp' or 'live-sp',
