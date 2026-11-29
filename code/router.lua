@@ -22,13 +22,18 @@ function M:block(where,problem)
   if self.adapter.report then pcall(self.adapter.report,where,problem) end
 end
 
-function M:cancelGestures()
+function M:cancelGestures(context)
   self.pointerHolds=0
   self.wheelPending=nil
   self.wheelGesture=nil
   -- Native cancellation may inspect another key's ownership. Revoke every
   -- gesture first so table traversal order cannot preserve an old native hold.
-  for _, held in pairs(self.held) do held.blocked = true end
+  -- A camera pan the new context still allows stays held, like the native
+  -- arrow flags, which only key-up clears.
+  for _, held in pairs(self.held) do
+    held.blocked = not (held.localHold and held.localHold:sub(1,11) == 'camera.pan.'
+      and Context.allows(self.catalog.actions[held.localHold], context))
+  end
   for _,held in pairs(self.held) do
     if held.forwarded then
       held.forwarded=nil
@@ -36,7 +41,9 @@ function M:cancelGestures()
     end
   end
   if self.adapter.cancelPending then self.adapter.cancelPending() end
-  for _, held in pairs(self.held) do self:cancelHold(held) end
+  for _, held in pairs(self.held) do
+    if held.blocked then self:cancelHold(held) end
+  end
 end
 
 -- While the exclusive workflow a wheel gesture started is active, its further
@@ -148,7 +155,7 @@ function M:refresh()
   if not current or current.owner ~= 'hotkeys.capture' then self:cancelCapture() end
   if not Context.same(self.context, current) then
     -- A change cancels gestures, but preserves down/up forwarding ownership.
-    self:cancelGestures()
+    self:cancelGestures(current)
     self.context = current
   end
   return current
