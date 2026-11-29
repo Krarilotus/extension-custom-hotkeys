@@ -2,7 +2,7 @@ local M = {}
 M.worldViewStates = {'live-sp','live-mp','spectator','replay'}
 local states = {menu=true, ['live-sp']=true, ['live-mp']=true, spectator=true, editor=true, replay=true}
 local identityFields = {'owner','screen','panel','modal','focus','selection',
-  'targeting','state','authority','generation','modalReady'}
+  'targeting','state','authority','generation','modalReady','mode'}
 
 ---@class HotkeyContext
 ---@field owner string
@@ -15,6 +15,7 @@ local identityFields = {'owner','screen','panel','modal','focus','selection',
 ---@field state 'menu'|'live-sp'|'live-mp'|'spectator'|'editor'|'replay'
 ---@field authority boolean
 ---@field generation integer
+---@field mode integer? Native game mode
 
 -- The native adapter must prove every field, including explicit false values.
 -- A menu ID alone, an imported symbol name or a cached gameplay flag is insufficient.
