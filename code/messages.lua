@@ -21,8 +21,13 @@ function M.new(router, nextProc, modifierState, ownsWindow, exclusiveInput)
       local target=debt[code]
       if type(target)=='string' then
         local held=router.held and router.held[code]
-        wparam=Mouse.flags(wparam,name,target,not failed and held~=nil
-          and not held.blocked and held.forwarded~=nil)
+        if held==nil and not Mouse.down(wparam,name) then
+          -- The router cancelled the hold and the button is up: only its release stays suppressed.
+          debt[code]=true
+        else
+          wparam=Mouse.flags(wparam,name,target,not failed and held~=nil
+            and not held.blocked and held.forwarded~=nil)
+        end
       end
     end
     return wparam
