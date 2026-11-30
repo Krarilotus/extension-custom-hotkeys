@@ -142,14 +142,23 @@ function M.start(language)
     return targeting:dispatch(button=='left' and 'target.confirm' or 'target.cancel',context)
   end)
   quickslot=require('code/native/quickslot').new(scene,view,worldActions,cursor,reader)
-  local inputFrame=require('code/native/input_frame').install(cursor,router,camera,quickslot,lowering,navigation,worldActions)
-  local chain=require('code/native/chain').install(remote.interface.chain(),router,platform,
+  local chain
+  local inputFrame=require('code/native/input_frame').install(cursor,router,camera,quickslot,lowering,navigation,worldActions,
+    function() if chain then chain.refreshMoves() end end)
+  local window=tonumber(ffi.cast('uintptr_t',platform.window))
+  chain=require('code/native/chain').install(remote.interface.chain(),router,platform,
     function(event)
       if quickslot.active and (event.kind=='down' or event.kind=='char') then quickslot:cancel() end
       return view:input(event)
     end,function(message,_,lparam)
       if pointer:observe(message,lparam) then quickslot:cancel();navigation:cancel() end
-    end,function() return ready end)
+    end,function() return ready end,{seen=pointer.seen,
+      filter=function(callback,flag,seen) return remote.interface.moveFilter(callback,window,flag,seen) end,
+      -- A real move cancels these and acknowledges the expected move.
+      quiet=function()
+        return pointer.expected==nil and cursor.pending==nil and not quickslot.active
+          and navigation.pending==nil and navigation.address==nil and navigation.context==nil
+      end})
   local runtime={lock=lock,platform=platform,scene=scene,catalog=catalog,router=router,
     bindings=bindings,view=view,chain=chain,cursor=cursor,navigation=navigation,
     inputFrame=inputFrame,lowering=lowering,quickslot=quickslot,pointer=pointer,targeting=targeting,camera=camera,worldActions=worldActions,pins={}}

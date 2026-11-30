@@ -27,6 +27,15 @@ function M.new(router, nextProc, modifierState, ownsWindow, exclusiveInput)
     end
     return wparam
   end
+  -- True while a remapped button is held, so WM_MOUSEMOVE flags need rewriting.
+  local function remapped()
+    for _,debt in pairs(debts) do
+      for _,code in pairs(Binding.buttons) do
+        if type(debt[code])=='string' then return true end
+      end
+    end
+    return false
+  end
   return function(priority, hwnd, message, wparam, lparam)
     local button,mouseKind,double=Mouse.decode(message,wparam)
     local kind = mouseKind or kinds[message]
@@ -122,7 +131,7 @@ function M.new(router, nextProc, modifierState, ownsWindow, exclusiveInput)
       wparam=pointerFlags(wparam,debt)
     end
     return nextProc(priority,hwnd,message,wparam,lparam)
-  end
+  end, remapped
 end
 
 return M

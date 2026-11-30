@@ -25,6 +25,9 @@ function M.prepare(modulePath,registry)
       local text=f:read('*all');f:close();return text
     end,
     interface={env=_ENV,extra={manager=access.manager,chain=function() return chain end,
+      moveFilter=function(callback,window,flag,seen)
+        return require('code/native/interface').moveFilter(core,chain,callback,window,flag,seen)
+      end,
       nativeAddresses=function() return addresses end,
       extensionActions=function() return definitions end,
       dispatchExtension=function(id,phase,context,event) return registry.dispatch(id,phase,context,event) end,

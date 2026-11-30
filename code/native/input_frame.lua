@@ -2,7 +2,7 @@ local A=require('code/addresses')
 local ffi=require('ffi')
 local M={}
 local installed
-function M.install(cursor,router,camera,quickslot,lowering,navigation,worldActions)
+function M.install(cursor,router,camera,quickslot,lowering,navigation,worldActions,refreshMoves)
   assert(not installed,'input-frame.installed')
   local result={}
   local nativeMouse=ffi.cast('void *',A.mouseState)
@@ -30,6 +30,7 @@ function M.install(cursor,router,camera,quickslot,lowering,navigation,worldActio
       result.failure=tostring(err);router:block('input frame',err)
       pcall(cursor.cancel,cursor);pcall(router.barrier,router)
     end
+    if refreshMoves then refreshMoves() end
   end)
   -- Pin before patching even if the external patch API reports failure.
   installed=result
