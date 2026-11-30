@@ -37,6 +37,7 @@ function M.flags(wparam,from,to,down)
   if down and not has(value,bits[to]) then value=value+bits[to] end
   return value
 end
+function M.down(wparam,button) return has(wparam%65536,bits[button]) end
 function M.forward(message,wparam,from,to,kind,double)
   local base=to=='left' and 0x201 or 0x204
   return base+(kind=='up' and 1 or double and 2 or 0),M.flags(wparam,from,to,kind=='down')

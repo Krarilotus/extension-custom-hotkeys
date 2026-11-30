@@ -20,12 +20,13 @@ function M.start(language)
   end
   local platform=Platform.new(tonumber(ffi.cast('int32_t *',A.gameWindow)[0]))
   local catalog=Catalog.production(remote.interface.extensionActions())
-  local scene=Scene.new(platform,function() return remote.interface.recorderInputGeneration() end)
+  local scene=Scene.new(platform,function() return remote.interface.recorderInputState() end)
   local function extensionAction(id,phase,context,event)
     local info=context and {owner=context.owner,panel=context.panel,modal=context.modal,
       screen=context.screen,state=context.state,authority=context.authority}
-    local _,problem=remote.interface.dispatchExtension(id,phase,info,event)
+    local result,problem=remote.interface.dispatchExtension(id,phase,info,event)
     if problem then remote.interface.logWarning(id..': '..problem) end
+    if result=='pass' then return 'pass' end
   end
   local selectors=require('code/controls')
   local controls={}
@@ -48,7 +49,8 @@ function M.start(language)
       if id=='menu.previous' then return navigation:move(-1,context) end
       if id=='menu.decrease' then return navigation:adjust(-1,context) end
       if id=='menu.increase' then return navigation:adjust(1,context) end
-      if id=='menu.activate' or id=='game.menu.activate' then return navigation:activate(context) end
+      if id=='menu.activate' then return navigation:activate(context) end
+      if id=='game.menu.activate' then return navigation:activate(context) or (nativeBinding and 'native') end
       if id:sub(1,10)=='grid.slot.' then
         return navigation:activateGrid(tonumber(id:sub(11)),selectors,context)
       end
@@ -60,7 +62,10 @@ function M.start(language)
           or id=='game.save.open' or id=='game.load.open' then cursor:cancel() end
       return worldActions:dispatch(id,context,nativeBinding,event)
     end,
-    canRecover=function(c) return c and (c.owner:sub(1,5)=='menu.' or c.owner=='game.build' or c.owner=='game.status') end,
+    canRecover=function(c)
+      return c and (c.owner:sub(1,5)=='menu.' or (scene.current.paused~=1
+        and (c.owner=='game.build' or c.owner=='game.status')))
+    end,
     recover=function() return view:open() end,
     cancelLocalHold=function(id)
       if catalog.actions[id].extension then extensionAction(id,'release')
@@ -72,6 +77,7 @@ function M.start(language)
       if lowering then lowering:release() end
       if quickslot then quickslot:cancel() end
       if cursor then cursor:cancel() end
+      if worldActions then worldActions:observeReplayRotation() end
     end,
     cancelPointerHold=function() if cursor then cursor.adapter.cancel() end end,
     exclusive=function() return quickslot~=nil and quickslot.active==true end,
@@ -136,14 +142,23 @@ function M.start(language)
     return targeting:dispatch(button=='left' and 'target.confirm' or 'target.cancel',context)
   end)
   quickslot=require('code/native/quickslot').new(scene,view,worldActions,cursor,reader)
-  local inputFrame=require('code/native/input_frame').install(cursor,router,camera,quickslot,lowering,navigation,worldActions)
-  local chain=require('code/native/chain').install(remote.interface.chain(),router,platform,
+  local chain
+  local inputFrame=require('code/native/input_frame').install(cursor,router,camera,quickslot,lowering,navigation,worldActions,
+    function() if chain then chain.refreshMoves() end end)
+  local window=tonumber(ffi.cast('uintptr_t',platform.window))
+  chain=require('code/native/chain').install(remote.interface.chain(),router,platform,
     function(event)
       if quickslot.active and (event.kind=='down' or event.kind=='char') then quickslot:cancel() end
       return view:input(event)
     end,function(message,_,lparam)
       if pointer:observe(message,lparam) then quickslot:cancel();navigation:cancel() end
-    end,function() return ready end)
+    end,function() return ready end,{seen=pointer.seen,
+      filter=function(callback,flag,seen) return remote.interface.moveFilter(callback,window,flag,seen) end,
+      -- A real move cancels these and acknowledges the expected move.
+      quiet=function()
+        return pointer.expected==nil and cursor.pending==nil and not quickslot.active
+          and navigation.pending==nil and navigation.address==nil and navigation.context==nil
+      end})
   local runtime={lock=lock,platform=platform,scene=scene,catalog=catalog,router=router,
     bindings=bindings,view=view,chain=chain,cursor=cursor,navigation=navigation,
     inputFrame=inputFrame,lowering=lowering,quickslot=quickslot,pointer=pointer,targeting=targeting,camera=camera,worldActions=worldActions,pins={}}

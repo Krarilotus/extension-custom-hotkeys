@@ -13,7 +13,7 @@ def setup(lua):
     ''')
 
 
-def test_camera_hold_survives_native_pan_but_not_focus_modal_or_selection(lua):
+def test_camera_hold_survives_native_pan_and_panel_clicks_but_not_text(lua):
     setup(lua)
     lua.execute('''
       assert(router:handle(event(17)));assert(flags.up and camera.count==1)
@@ -25,8 +25,9 @@ def test_camera_hold_survives_native_pan_but_not_focus_modal_or_selection(lua):
       raw.text=false;camera:beforeFrame(router:refresh())
       assert(router:handle(repeat_event(17)));assert(not flags.up)
       assert(router:handle(event(17,'up')))
-      assert(router:handle(event(17)));raw.selection='another-unit'
-      camera:beforeFrame(router:refresh());assert(not flags.up)
+      assert(router:handle(event(17)));raw.selection='another-unit';raw.panel='market';raw.generation=2
+      camera:beforeFrame(router:refresh());assert(flags.up and camera.count==1)
+      assert(router:handle(repeat_event(17)));assert(flags.up and camera.count==1)
     ''')
 
 

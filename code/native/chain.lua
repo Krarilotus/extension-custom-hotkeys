@@ -10,7 +10,7 @@ local installed
 -- private LuaJIT state alive until process exit: the owner has no unregister API.
 local signature = 'int32_t (__stdcall *)(int32_t, void *, uint32_t, uint32_t, int32_t)'
 
-function M.install(interface, router, platform, exclusiveInput, mouseInput, isReady)
+function M.install(interface, router, platform, exclusiveInput, mouseInput, isReady, moves)
   assert(not installed, 'chain.already-installed')
   assert(ffi.os == 'Windows' and ffi.arch == 'x86', 'chain.unsupported-abi')
   assert(type(interface) == 'table', 'chain.interface-required')
@@ -26,7 +26,7 @@ function M.install(interface, router, platform, exclusiveInput, mouseInput, isRe
   local nextProc = ffi.cast(signature, interface.CallNextProc)
   local register = ffi.cast('int32_t (__stdcall *)(void *, int32_t)', interface.RegisterProc)
   local result = {router=router, platform=platform}
-  local handle = Messages.new(router, function(priority, hwnd, message, wparam, lparam)
+  local handle, remapped = Messages.new(router, function(priority, hwnd, message, wparam, lparam)
     return nextProc(priority, ffi.cast('void *',hwnd), message, wparam, lparam)
   end, function()
     return platform:modifiers()
@@ -47,7 +47,7 @@ function M.install(interface, router, platform, exclusiveInput, mouseInput, isRe
       end
     end
   end
-  result.callback = ffi.cast(signature, function(priority, hwnd, message, wparam, lparam)
+  local function dispatch(priority, hwnd, message, wparam, lparam)
     -- HWNDs are numeric keys here; separately boxed pointer cdata must not
     -- split gesture debt into a different Lua table on every callback.
     local window = tonumber(ffi.cast('uintptr_t',hwnd))
@@ -71,12 +71,36 @@ function M.install(interface, router, platform, exclusiveInput, mouseInput, isRe
     router:block('window dispatch',value)
     pcall(router.barrier,router)
     return 0
-  end)
+  end
+  local registered
+  if moves then
+    -- While the flag is 0, a WM_MOUSEMOVE changes no Lua state and is forwarded
+    -- natively; moves.seen receives its lparam for pointer ownership.
+    local flag = ffi.new('uint8_t[1]', 1)
+    local function quiet()
+      return not result.failure and isReady() and not remapped() and moves.quiet()
+    end
+    function result.refreshMoves()
+      local ok, value = pcall(quiet)
+      flag[0] = (ok and value) and 0 or 1
+    end
+    result.moveFlag = flag
+    result.callback = ffi.cast(signature, function(priority, hwnd, message, wparam, lparam)
+      local value = dispatch(priority, hwnd, message, wparam, lparam)
+      result.refreshMoves()
+      return value
+    end)
+    local function address(value) return tonumber(ffi.cast('uintptr_t', value)) end
+    registered = ffi.cast('void *', moves.filter(address(result.callback), address(flag), address(moves.seen)))
+  else
+    result.callback = ffi.cast(signature, dispatch)
+    registered = result.callback
+  end
   -- Observe focus cancellation before graphicsApiReplacer (-100000), which
   -- can consume WM_KILLFOCUS/WM_SETFOCUS/WM_ACTIVATEAPP. Remapped mouse buttons
   -- retain the original coordinates for its normal conversion. Forward the
   -- actual collision-resolved priority.
-  result.priority = tonumber(register(result.callback,-110000))
+  result.priority = tonumber(register(registered,-110000))
   assert(result.priority ~= -2147483648, 'chain.registration-failed')
   -- A pathological occupied range must not silently put cancellation after
   -- the graphics owner. The callback remains pinned even on rejected setup.

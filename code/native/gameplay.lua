@@ -8,7 +8,7 @@ function M.snapshot(s)
   s.synchronyMode=read(A.synchronyMode);s.player=read(A.localPlayer)
   s.inGame=read(A.inGame);s.syncStatus=read(A.syncStatus);s.saveRelated=read(A.saveRelated)
   s.paused=read(A.paused);s.halted=read(A.halted)
-  if s.player<1 or s.player>8 then return nil end
+  if s.player<0 or s.player>8 then return nil end
   s.playerDead=read(A.playerDead+s.player*0x39f4)
   s.playerDisabled=read(A.playerDisabled+s.player*0x39f4)
   s.selectedCount=read(A.selectedCount);s.selectedLast=read(A.selectedLast)

@@ -22,13 +22,18 @@ function M:block(where,problem)
   if self.adapter.report then pcall(self.adapter.report,where,problem) end
 end
 
-function M:cancelGestures()
+function M:cancelGestures(context)
   self.pointerHolds=0
   self.wheelPending=nil
   self.wheelGesture=nil
   -- Native cancellation may inspect another key's ownership. Revoke every
   -- gesture first so table traversal order cannot preserve an old native hold.
-  for _, held in pairs(self.held) do held.blocked = true end
+  -- A camera pan the new context still allows stays held, like the native
+  -- arrow flags, which only key-up clears.
+  for _, held in pairs(self.held) do
+    held.blocked = not (held.localHold and held.localHold:sub(1,11) == 'camera.pan.'
+      and Context.allows(self.catalog.actions[held.localHold], context))
+  end
   for _,held in pairs(self.held) do
     if held.forwarded then
       held.forwarded=nil
@@ -36,7 +41,9 @@ function M:cancelGestures()
     end
   end
   if self.adapter.cancelPending then self.adapter.cancelPending() end
-  for _, held in pairs(self.held) do self:cancelHold(held) end
+  for _, held in pairs(self.held) do
+    if held.blocked then self:cancelHold(held) end
+  end
 end
 
 -- While the exclusive workflow a wheel gesture started is active, its further
@@ -92,19 +99,20 @@ function M:apply(bindings,options)
         local states=self.index[key][owner] or {}
         self.index[key][owner]=states
         for state in pairs(action.states) do
-          -- Compile each key's disjoint native panels on Apply. Input retains
-          -- constant-time lookup and never enumerates inactive menus.
-          local scope=states[state] or {panels={},modals={}}
-          states[state]=scope
-          if action.panels or action.modals then
-            local slots=action.panels and scope.panels or scope.modals
-            for value in pairs(action.panels or action.modals) do
-              assert(not slots[value],'binding.conflict')
-              slots[value]=action
+          if Context.inState(action,owner,state) then
+            -- Compile disjoint panels on Apply for constant-time input lookup.
+            local scope=states[state] or {panels={},modals={}}
+            states[state]=scope
+            if action.panels or action.modals then
+              local slots=action.panels and scope.panels or scope.modals
+              for value in pairs(action.panels or action.modals) do
+                assert(not slots[value],'binding.conflict')
+                slots[value]=action
+              end
+            else
+              assert(not scope.any,'binding.conflict')
+              scope.any=action
             end
-          else
-            assert(not scope.any,'binding.conflict')
-            scope.any=action
           end
         end
       end
@@ -147,26 +155,21 @@ function M:refresh()
   if not current or current.owner ~= 'hotkeys.capture' then self:cancelCapture() end
   if not Context.same(self.context, current) then
     -- A change cancels gestures, but preserves down/up forwarding ownership.
-    self:cancelGestures()
+    self:cancelGestures(current)
     self.context = current
   end
   return current
 end
 
-function M:handle(event)
-  if self.dispatching then
-    return event.kind == 'down' or event.kind == 'up' or event.kind == 'char'
-  end
-  if event.kind == 'barrier' then self:barrier(); return false end
-  if (event.wheel and (not Binding.wheels[event.wheel] or type(event.delta)~='number' or event.delta==0))
-      or (event.button and not Binding.buttons[event.button]) or (not event.button and not event.wheel and
-      (type(event.scan) ~= 'number' or event.scan < 1 or event.scan > 127
-      or event.scan ~= math.floor(event.scan) or type(event.extended) ~= 'boolean'
-  )) then
-    self:barrier(); return false
-  end
-  local physical = Binding.physical(event.scan,event.extended,event.button,event.wheel)
-  local context = self:refresh()
+local function dispatch(self,id,context,nativeBinding,event)
+  self.dispatching=true
+  local ok,result=pcall(self.adapter.dispatch,id,context,nativeBinding,event)
+  self.dispatching=false
+  if not ok then self:block(id,result);self:barrier() end
+  return ok,result
+end
+
+local function route(self,event,physical,context)
   local held = self.held[physical]
   if event.kind == 'up' then
     if held and held.forwarded then self.pointerHolds=self.pointerHolds-1 end
@@ -301,10 +304,13 @@ function M:handle(event)
       self:barrier()
       break
     end
-    self.dispatching = true
-    ok,result = pcall(self.adapter.dispatch,chosen.id,now,nativeBinding,event)
-    self.dispatching = false
-    if not ok then self:block(chosen.id,result);self:barrier();break end
+    ok,result = dispatch(self,chosen.id,now,nativeBinding,event)
+    if not ok then break end
+  end
+  if ok and result=='pass' and chosen.extension then
+    held.consumed=false
+    if event.wheel then self.wheelPending=nil end
+    return false
   end
   -- Set after dispatch: an action's own barrier must not end its gesture.
   if event.wheel and ok then self.wheelGesture=key end
@@ -317,6 +323,24 @@ function M:handle(event)
     held.forwarded=result;return true,result
   end
   return true
+end
+
+function M:handle(event)
+  if self.dispatching then
+    return event.kind == 'down' or event.kind == 'up' or event.kind == 'char'
+  end
+  if event.kind == 'barrier' then self:barrier(); return false end
+  if (event.wheel and (not Binding.wheels[event.wheel] or type(event.delta)~='number' or event.delta==0))
+      or (event.button and not Binding.buttons[event.button]) or (not event.button and not event.wheel and
+      (type(event.scan) ~= 'number' or event.scan < 1 or event.scan > 127
+      or event.scan ~= math.floor(event.scan) or type(event.extended) ~= 'boolean'
+  )) then
+    self:barrier()
+    return false
+  end
+  local physical = Binding.physical(event.scan,event.extended,event.button,event.wheel)
+  local context = self:refresh()
+  return route(self,event,physical,context)
 end
 
 return M

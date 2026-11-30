@@ -25,14 +25,36 @@ function M:groupBuilding(group,player)
       or b.x~=saved.x or b.y~=saved.y then self.buildingGroups[group]=nil;return nil end
   return b
 end
-local editorView={['view.rotate-left']=true,['view.rotate-right']=true,
+local viewActions={['view.rotate-left']=true,['view.rotate-right']=true,
   ['view.toggle-zoom']=true,['view.toggle-interface']=true}
+local replayFocus={['camera.focus.lord']=true,['camera.cycle.lords']=true,
+  ['camera.cycle.signposts']=true}
+
+function M:observeReplayRotation(pending)
+  local a=self.adapter
+  pending=pending or a.pendingRotation()
+  if pending~=8 and a.replayStopped() then
+    a.rotate(8)
+    return 8
+  end
+  return pending
+end
 
 function M:dispatch(id,context,nativeBinding,event)
   local a=self.adapter
   if not context or not Context.same(context,Context.resolve(a.resolve())) then return false end
+  local bookmarkVerb,bookmark=id:match('^camera%.bookmark%.(%a+)%.([0-9])$')
+  local focus=id:match('^camera%.group%.([0-9])$')
+  local verb,name=id:match('^(camera%.return%.)(.+)$')
+  if not verb then verb,name=id:match('^(menu%.%a+%.)(.+)$') end
+  local spec=buildings[name]
+  local buildingView=spec and (verb=='menu.open.'
+    or spec.bookmark and (verb=='menu.focus.' or verb=='camera.return.'))
   if context.owner=='editor.map' then
-    if context.state~='editor' or not editorView[id] then return false end
+    if context.state~='editor' or not viewActions[id] then return false end
+  elseif context.state=='spectator' or context.state=='replay' then
+    if not (viewActions[id] or (context.state=='replay' and (bookmark or focus or replayFocus[id] or buildingView)))
+        or (context.owner~='game.build' and context.owner~='game.status') then return false end
   elseif (context.state~='live-sp' and context.state~='live-mp') or not context.authority
       or (context.owner~='game.build' and context.owner~='game.status') then return false end
   local s=a.snapshot()
@@ -49,7 +71,6 @@ function M:dispatch(id,context,nativeBinding,event)
     end
     return a.pointerClick(button,context)
   end
-  local bookmarkVerb,bookmark=id:match('^camera%.bookmark%.(%a+)%.([0-9])$')
   if bookmark then
     bookmark=tonumber(bookmark)
     if bookmarkVerb=='assign' then
@@ -64,7 +85,6 @@ function M:dispatch(id,context,nativeBinding,event)
     return false
   end
   local recall=id:match('^unit%.group%.recall%.([0-9])$')
-  local focus=id:match('^camera%.group%.([0-9])$')
   local cycle=id=='unit.group.next' and 1 or (id=='unit.group.previous' and -1 or nil)
   if recall or focus or cycle then
     local group,first
@@ -110,10 +130,12 @@ function M:dispatch(id,context,nativeBinding,event)
     return true
   end
   if id=='game.save.open' or id=='game.load.open' then
+    local allowedMode=s.synchronyMode==0 or s.synchronyMode==99
+      or (id=='game.save.open' and s.synchronyMode==1)
     if not integer(s.mode,0,5) or s.mode==1 or s.mode==4 or s.scenarioRestriction~=0
-        or s.playerDead~=0 or (s.synchronyMode~=0 and s.synchronyMode~=99)
+        or s.playerDead~=0 or not allowedMode
         or s.textModal~=0 or s.modal~=-1 then return false end
-    if id=='game.save.open' and s.synchronyMode==99 and s.sessionHost~=1 then return false end
+    if id=='game.save.open' and s.synchronyMode~=0 and s.sessionHost~=1 then return false end
     a.saveLoadDialog(id=='game.save.open' and 10 or 9)
     return true
   end
@@ -138,13 +160,18 @@ function M:dispatch(id,context,nativeBinding,event)
     return true
   end
   if id=='view.rotate-left' or id=='view.rotate-right' or id=='view.toggle-zoom' then
+    if context.state=='replay' then
+      s.pendingRotation=self:observeReplayRotation(s.pendingRotation)
+    end
     if s.rightHeld~=0 or s.pendingRotation~=8 then return false end
     if id=='view.toggle-zoom' then
       if not integer(s.zoom,0,1) then return false end
       a.zoom(1-s.zoom)
     else
+      if context.state=='replay' and not a.replayTicking() then return false end
       if not integer(s.rotation,0,6) or s.rotation%2~=0 then return false end
-      a.rotate((s.rotation+(id=='view.rotate-left' and 2 or 6))%8)
+      local rotation=(s.rotation+(id=='view.rotate-left' and 2 or 6))%8
+      a.rotate(rotation)
     end
     return true
   end
@@ -157,17 +184,13 @@ function M:dispatch(id,context,nativeBinding,event)
         or not integer(s.tribe,0,(A.tribeCapacity-1)) or s.tribeOwner~=s.player then return false end
     a.stance(s.tribe,stances[id]);return true
   end
-  local verb,name=id:match('^(camera%.return%.)(.+)$')
-  if not verb then verb,name=id:match('^(menu%.%a+%.)(.+)$') end
-  local spec=buildings[name]
-  if spec and verb=='camera.return.' and spec.bookmark then
+  if buildingView and verb=='camera.return.' then
     local tile=a.bookmark(spec)
     if not integer(tile,0,159999) then return false end
     a.focusTile(tile)
     if s.screen==16 then a.buildScreen() end
     a.bookmark(spec,-1);return true
-  end
-  if spec and (verb=='menu.open.' or verb=='menu.focus.' and spec.bookmark) then
+  elseif buildingView then
     local b=a.building(spec,s.player)
     if not b or not integer(b.id,1,1999) or b.owner~=s.player then return false end
     local matching=false

@@ -13,8 +13,14 @@ local user=ffi.load('user32')
 local M={}
 M.__index=M
 function M.new(platform,scene)
+  -- seen[0] is 1 once a WM_MOUSEMOVE was seen; seen[1] is its lparam. The
+  -- native move filter writes both for moves it forwards without Lua.
   return setmetatable({platform=platform,scene=scene,rect=ffi.new('HotkeysRect[1]'),
-    point=ffi.new('HotkeysPoint[1]'),actual=ffi.new('HotkeysPoint[1]')},M)
+    point=ffi.new('HotkeysPoint[1]'),actual=ffi.new('HotkeysPoint[1]'),
+    seen=ffi.new('uint32_t[2]')},M)
+end
+function M:last()
+  if self.seen[0]~=0 then return tonumber(self.seen[1]) end
 end
 function M:move(x,y)
   if not self.platform:focused() or user.GetClientRect(self.platform.window,self.rect)==0 then return false end
@@ -29,7 +35,7 @@ function M:move(x,y)
   -- A repeated move to an already observed position needs no new message.
   -- Otherwise normal queued WM_MOUSEMOVE must acknowledge this move before
   -- native click input is allowed to use its coordinates.
-  if self.last~=position or self.expected~=nil then self.expected=position end
+  if self:last()~=position or self.expected~=nil then self.expected=position end
   if user.SetCursorPos(self.point[0].x,self.point[0].y)==0
       or user.GetCursorPos(self.actual)==0 or self.actual[0].x~=self.point[0].x
       or self.actual[0].y~=self.point[0].y then self.expected=nil;return false end
@@ -66,8 +72,8 @@ end
 function M:observe(message,lparam)
   if message==0x200 then
     local position=tonumber(lparam)%4294967296
-    local own=position==self.expected or position==self.last
-    self.last=position
+    local own=position==self.expected or position==self:last()
+    self.seen[0],self.seen[1]=1,position
     if position==self.expected then self.expected=nil end
     return not own
   end

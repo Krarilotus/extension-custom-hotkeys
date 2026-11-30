@@ -16,16 +16,36 @@ function M.new(router, nextProc, modifierState, ownsWindow, exclusiveInput)
     failed = true
     pcall(router.barrier,router)
   end
+  -- Physical flags come from the original wparam; forwarded targets are set after every
+  -- remapped button's own flag is cleared.
   local function pointerFlags(wparam,debt)
+    local original,targets=wparam,{}
     for name,code in pairs(Binding.buttons) do
       local target=debt[code]
       if type(target)=='string' then
         local held=router.held and router.held[code]
-        wparam=Mouse.flags(wparam,name,target,not failed and held~=nil
-          and not held.blocked and held.forwarded~=nil)
+        if (held==nil or held.blocked or held.forwarded==nil) and not Mouse.down(original,name) then
+          -- No forwarded hold and the button is up: only its release stays suppressed.
+          debt[code]=true
+        else
+          wparam=Mouse.flags(wparam,name,target,false)
+          if not failed and held~=nil and not held.blocked and held.forwarded~=nil then
+            targets[#targets+1]=target
+          end
+        end
       end
     end
+    for _,target in ipairs(targets) do wparam=Mouse.flags(wparam,target,target,true) end
     return wparam
+  end
+  -- True while a remapped button is held, so WM_MOUSEMOVE flags need rewriting.
+  local function remapped()
+    for _,debt in pairs(debts) do
+      for _,code in pairs(Binding.buttons) do
+        if type(debt[code])=='string' then return true end
+      end
+    end
+    return false
   end
   return function(priority, hwnd, message, wparam, lparam)
     local button,mouseKind,double=Mouse.decode(message,wparam)
@@ -77,6 +97,7 @@ function M.new(router, nextProc, modifierState, ownsWindow, exclusiveInput)
       debts[hwnd] = debt or {}
       debt = debts[hwnd]
       if kind == 'down' and not repeated then debt[physical] = nil end
+      local nativeRelease=not button and kind=='up' and debt[physical]==false
       local entered = false
       local ok, consumed,forwarded = pcall(function()
         local modifiers = modifierState()
@@ -86,34 +107,42 @@ function M.new(router, nextProc, modifierState, ownsWindow, exclusiveInput)
           composing=modifiers.composing,value=wparam,position=button and lparam or nil}
         entered = true
         local routed,target=router:handle(event)
+        if nativeRelease then return false end
         if routed then return true,target end
         -- Editor mouse controls retain their native UI handler. Mouse capture
         -- is already exclusive in the router, before this keyboard-only path.
         if not button and exclusiveInput and exclusiveInput(event)==true then return true end
         -- An exclusive editor may close before its release/character arrives.
         -- Keep that gesture suppressed until the next fresh down.
-        return debt[physical]~=nil
+        return not not debt[physical]
       end)
       if not ok then
         stop()
         -- If routing began, a native action may already have happened.
         -- Never retry that activation via the original message handler.
-        if entered or debt[physical] then debt[physical] = true; return 0 end
+        if not nativeRelease and (entered or debt[physical]) then
+          if debt[physical]~=false then debt[physical]=true end
+          return 0
+        end
       end
-      if ok and consumed then
-        debt[physical]=kind=='down' and forwarded or true
+      if nativeRelease then debt[physical]=nil
+      elseif ok and consumed then
+        if debt[physical]~=false then debt[physical]=kind=='down' and forwarded or true end
         if forwarded then
           local translated,flags=Mouse.forward(message,wparam,button,forwarded,kind,double)
           return nextProc(priority,hwnd,translated,flags,lparam)
         end
         return 0
+      elseif not button and kind=='down' then
+        -- A native down owns its release even if a repeat or modal consumes input.
+        debt[physical]=false
       end
     end
     if message==0x200 and debt then
       wparam=pointerFlags(wparam,debt)
     end
     return nextProc(priority,hwnd,message,wparam,lparam)
-  end
+  end, remapped
 end
 
 return M

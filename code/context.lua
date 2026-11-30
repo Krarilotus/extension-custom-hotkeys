@@ -1,5 +1,6 @@
 local M = {}
-local states = {menu=true, ['live-sp']=true, ['live-mp']=true, editor=true, replay=true}
+M.worldViewStates = {'live-sp','live-mp','spectator','replay'}
+local states = {menu=true, ['live-sp']=true, ['live-mp']=true, spectator=true, editor=true, replay=true}
 local identityFields = {'owner','screen','panel','modal','focus','selection',
   'targeting','state','authority','generation','modalReady'}
 
@@ -11,7 +12,7 @@ local identityFields = {'owner','screen','panel','modal','focus','selection',
 ---@field focus string
 ---@field selection string
 ---@field targeting string
----@field state 'menu'|'live-sp'|'live-mp'|'editor'|'replay'
+---@field state 'menu'|'live-sp'|'live-mp'|'spectator'|'editor'|'replay'
 ---@field authority boolean
 ---@field generation integer
 
@@ -48,11 +49,18 @@ function M.panel(context)
   return context and context.panel:match('^([^:]+):')
 end
 
+function M.inState(action,owner,state)
+  return action.states[state] and (state~='replay' or not action.replayOptions or owner=='game.options')
+end
+
 function M.allows(action, context)
   if not action or not context or not action.contexts[context.owner] then return false end
-  if not action.states[context.state] then return false end
+  if not M.inState(action,context.owner,context.state) then return false end
   if action.panels and not action.panels[M.panel(context)] then return false end
   if action.modals and (not action.modals[context.modal] or context.modalReady~=true) then return false end
+  if context.state=='replay' and action.replayOptions then
+    return context.modalReady==true and context.modal~='' and context.modal~='2025'
+  end
   if action.command and (not context.authority
       or (context.state ~= 'live-sp' and context.state ~= 'live-mp')) then return false end
   return true
@@ -76,7 +84,7 @@ function M.overlap(a, b, includeFallback)
   for owner in pairs(a.contexts) do
     if b.contexts[owner] then
       for state in pairs(a.states) do
-        if b.states[state] then return true end
+        if M.inState(a,owner,state) and M.inState(b,owner,state) then return true end
       end
     end
   end
