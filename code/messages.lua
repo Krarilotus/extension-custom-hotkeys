@@ -16,20 +16,26 @@ function M.new(router, nextProc, modifierState, ownsWindow, exclusiveInput)
     failed = true
     pcall(router.barrier,router)
   end
+  -- Physical flags come from the original wparam; forwarded targets are set after every
+  -- remapped button's own flag is cleared.
   local function pointerFlags(wparam,debt)
+    local original,targets=wparam,{}
     for name,code in pairs(Binding.buttons) do
       local target=debt[code]
       if type(target)=='string' then
         local held=router.held and router.held[code]
-        if (held==nil or held.blocked or held.forwarded==nil) and not Mouse.down(wparam,name) then
+        if (held==nil or held.blocked or held.forwarded==nil) and not Mouse.down(original,name) then
           -- No forwarded hold and the button is up: only its release stays suppressed.
           debt[code]=true
         else
-          wparam=Mouse.flags(wparam,name,target,not failed and held~=nil
-            and not held.blocked and held.forwarded~=nil)
+          wparam=Mouse.flags(wparam,name,target,false)
+          if not failed and held~=nil and not held.blocked and held.forwarded~=nil then
+            targets[#targets+1]=target
+          end
         end
       end
     end
+    for _,target in ipairs(targets) do wparam=Mouse.flags(wparam,target,target,true) end
     return wparam
   end
   -- True while a remapped button is held, so WM_MOUSEMOVE flags need rewriting.
