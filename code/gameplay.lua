@@ -7,7 +7,7 @@ local function integer(value,lo,hi)
 end
 -- Shared session/world validation. This does not authorize an input owner;
 -- callers must separately prove the actual modal/text/control ownership.
-function M.live(s,allowPaused,allowBuildSlide,allowReplay)
+function M.live(s,allowPaused,allowBuildSlide,allowReplay,allowSwitch)
   local replay=allowReplay and s.recorderState=='replay'
   if (s.recorderState~=nil and not replay)
       or (s.screen~=14 and s.screen~=16)
@@ -17,7 +17,7 @@ function M.live(s,allowPaused,allowBuildSlide,allowReplay)
       or s.inGame~=1 or s.syncStatus~=0 or s.saveRelated~=0
       or (s.paused~=0 and not (allowPaused and s.paused==1))
       or s.halted~=0 or (s.sliding~=0 and not (allowBuildSlide and s.sliding==1))
-      or s.newPlayer~=0 or s.delay~=-1
+      or s.newPlayer~=0 or (s.delay~=-1 and not (allowSwitch and integer(s.delay,0,2147483647)))
       or s.focused~=true or s.composing~=false
       or not integer(s.player,0,8)
       or not integer(s.playerDead,-2147483648,2147483647) or not integer(s.playerDisabled,-2147483648,2147483647)
@@ -35,6 +35,8 @@ function M.live(s,allowPaused,allowBuildSlide,allowReplay)
 end
 -- Synchrony GameMode: 0 solitary, 1 multiplayer, 99 skirmish single-player.
 -- Recorder may restore multiplayer mode 2 while playing a replay.
+-- GameCore.menuSwitchDelay is -1 except while a panel switch is pending, e.g.
+-- after a Market sub-menu button. Only a camera pan continues through it.
 function M.resolve(s,ownedModal)
   local replay=s.recorderState=='replay'
   local ownsModal=ownedModal~=nil and ownedModal==s.modal
@@ -43,14 +45,14 @@ function M.resolve(s,ownedModal)
   local pausedView=s.paused==1 and s.sliding==0
     and (s.modal==-1 or (ownsModal and not options and not load))
   if ((ownedModal==5 or ownedModal==2025) and not options) or (ownedModal==9 and not load)
-      or not M.live(s,options or load or pausedView,s.screen==14 and not options and not load,replay)
+      or not M.live(s,options or load or pausedView,s.screen==14 and not options and not load,replay,s.modal==-1)
       or (s.modal~=-1 and not ownsModal)
       or not require('code/modal_context').background(s)
       or (s.textModal~=0 and not options and not load) or s.textEditor~=0 then return nil end
 
   -- Player 0: a match without a human lord (UCP2 Legacy's AI-only spectator mode).
   local viewOnly=replay or pausedView or s.player==0 or s.playerDead~=0 or s.playerDisabled~=0
-  return {owner=options and 'game.options' or load and 'game.load'
+  return {owner=options and 'game.options' or load and 'game.load' or s.delay~=-1 and 'game.switch'
       or (s.screen==14 and (s.sliding==1 and 'game.build.slide' or 'game.build') or 'game.status'),
     state=replay and 'replay' or viewOnly and 'spectator' or s.synchronyMode==1 and 'live-mp' or 'live-sp',
     authority=not viewOnly,

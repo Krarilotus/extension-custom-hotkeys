@@ -2,7 +2,8 @@ local M={}
 M.__index=M
 local directions={up=true,down=true,left=true,right=true}
 local function eligible(context)
-  return context and (context.owner=='game.build' or context.owner=='game.status'
+  return context and (context.owner=='game.build' or context.owner=='game.build.slide'
+    or context.owner=='game.switch' or context.owner=='game.status'
     or (context.owner=='editor.map' and context.state=='editor'))
 end
 function M.new(adapter)
