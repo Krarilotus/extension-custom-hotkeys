@@ -6,7 +6,8 @@ end
 all[#all+1]='game.build';all[#all+1]='game.status'
 local world={'game.build','game.status'}
 local worldCameraStates={'live-sp','live-mp','replay'}
-local cameraContexts={'game.build','game.build.slide','game.switch','game.status','editor.map'}
+local cameraContexts={'game.build','game.status','editor.map'}
+local panContexts={'game.build','game.build.slide','game.switch','game.status','editor.map'}
 local cameraStates={'editor',(table.unpack or unpack)(require('code/context').worldViewStates)}
 parents[#parents+1]='menu.options';parents[#parents+1]='menu.load'
 local navigation={'game.build','game.status','game.options','game.load'}
@@ -75,7 +76,7 @@ for _,id in ipairs({'target.up','target.down','target.left','target.right',
     command=id=='target.confirm',default=false}
 end
 for _,pan in ipairs({{'up',17},{'left',30},{'down',31},{'right',32}}) do
-  entries[#entries+1]={id='camera.pan.'..pan[1],contexts=cameraContexts,states=cameraStates,
+  entries[#entries+1]={id='camera.pan.'..pan[1],contexts=panContexts,states=cameraStates,
     command=false,behavior='hold-local',default={scan=pan[2],extended=false,mods=0}}
 end
 for _,action in ipairs({{'camera.cycle.signposts',31,4},
