@@ -55,7 +55,7 @@ function M:resolve(editor)
   if signature~=self.signature then self.signature=signature;self.generation=self.generation+1 end
   self.current=s
   local options,load=Dialog.owns(s),Load.owns(s)
-  if s.recorderState=='blocked' or not s.focused or self.platform.composing or s.delay~=-1 or s.newPlayer~=0
+  if s.recorderState=='blocked' or not s.focused or self.platform.composing or s.newPlayer~=0
       or (s.textModal~=0 and not options and not load) or s.textEditor~=0 or not Modal.background(s) then return nil end
   local ownedModal=editor and editor.opened and editor.parentScreen==s.screen and editor.modalID or nil
   if not ownedModal and options then ownedModal=s.modal end
@@ -63,7 +63,7 @@ function M:resolve(editor)
   -- Only the two map viewports in GameMode2::GM_EDITOR own camera keys.
   local mapEditor=s.mode==1 and (s.screen==12 or s.screen==14) and s.modal==-1 and s.sliding==0
   local world=s.mode~=1 and require('code/native/gameplay').resolve(s,ownedModal) or nil
-  if not world and (s.recorderState=='replay' or not menus[s.screen] and not mapEditor) then return nil end
+  if not world and (s.delay~=-1 or s.recorderState=='replay' or not menus[s.screen] and not mapEditor) then return nil end
   local owner,focus=world and world.owner or mapEditor and 'editor.map' or 'menu.'..menus[s.screen],''
   if not world and options then owner='menu.options' end
   if not world and load then owner='menu.load' end

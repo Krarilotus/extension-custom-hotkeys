@@ -6,7 +6,7 @@ end
 all[#all+1]='game.build';all[#all+1]='game.status'
 local world={'game.build','game.status'}
 local worldCameraStates={'live-sp','live-mp','replay'}
-local cameraContexts={'game.build','game.status','editor.map'}
+local cameraContexts={'game.build','game.build.slide','game.switch','game.status','editor.map'}
 local cameraStates={'editor',(table.unpack or unpack)(require('code/context').worldViewStates)}
 parents[#parents+1]='menu.options';parents[#parents+1]='menu.load'
 local navigation={'game.build','game.status','game.options','game.load'}
