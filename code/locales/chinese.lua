@@ -47,4 +47,11 @@ return {
  pan='移动镜头：',target='移动目标：',fine='微调目标：',
  ['group.hotkeys']='快捷键',['group.menu']='菜单',['group.game']='游戏',
  ['group.target']='目标控制',['group.camera']='镜头',['group.unit']='单位',['group.build']='建造',
+ ['group.editor']='地图编辑器',
+ ['editor.time-halt']='暂停或恢复时间',
+ ['editor.connections']='切换连接图层',
+ ['editor.erase-animals']='移除陆地动物',
+ ['editor.respawn-lord']='让自己的领主重生',
+ ['editor.map-settings']='打开或关闭地图设置',
+ ['editor.initial-levels']='切换初始等级（编辑剧本）',
 }

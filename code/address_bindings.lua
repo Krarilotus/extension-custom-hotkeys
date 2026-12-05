@@ -197,4 +197,45 @@ function M.resolve(core,utils,game,ffi)
   addresses.selectionBytes=selectionWords*2
   return addresses
 end
+
+-- The map editor chords' WM_SYSKEYDOWN cases (code/map_editor.lua), unique in
+-- Crusader and Extreme 1.41. Each case must also read the bindings above; a
+-- missing or different case leaves that chord with the game and is reported.
+function M.editor(utils,addresses,report)
+  local A=addresses
+  local function case(name,pattern,check)
+    local ok,site,a,b,c,d,e,f,g=pcall(utils.AOBExtract,pattern)
+    if not (ok and site and check(a,b,c,d,e,f,g)) then report(name) end
+  end
+  case('editor.time-halt','39 2D I(? ? ? ?) 0F 85 ? ? ? ? 33 C0 39 05 I(? ? ? ?) 0F 94 C0 A3 I(? ? ? ?) A3 I(? ? ? ?) E9',
+    function(mode,flag,written,halted)
+      if mode~=A.gameMode or flag~=written or halted~=A.halted then return false end
+      A.editorHalt=flag;return true
+    end)
+  case('editor.connections','A1 I(? ? ? ?) 83 F8 0C 74 15 83 F8 0E 0F 85 ? ? ? ? 39 2D I(? ? ? ?) 0F 85 ? ? ? ? '
+    ..'A1 I(? ? ? ?) 03 C5 83 F8 02 A3 ? ? ? ? 7E 07 33 C0 A3 ? ? ? ? 50 6A 02 @(E8 ? ? ? ?)',
+    function(screen,mode,view,display)
+      if screen~=A.screen or mode~=A.gameMode or display~=A.setDisplayElement then return false end
+      A.connectionView=view;return true
+    end)
+  case('editor.erase-animals','A1 I(? ? ? ?) 83 F8 11 74 1A 83 F8 0C 74 15 83 F8 0E 0F 85 ? ? ? ? 39 2D I(? ? ? ?) 0F 85 ? ? ? ? '
+    ..'B9 I(? ? ? ?) @(E8 ? ? ? ?)',
+    function(screen,mode,units,erase)
+      if screen~=A.screen or mode~=A.gameMode or units~=A.units then return false end
+      A.eraseLandAnimals=erase;return true
+    end)
+  case('editor.respawn-lord','39 2D I(? ? ? ?) 0F 85 ? ? ? ? A1 I(? ? ? ?) 69 C0 F4 39 00 00 8B 88 I(? ? ? ?) 33 DB 3B CB 74 29 '
+    ..'8B 90 I(? ? ? ?) 69 C9 90 04 00 00 3B 91 I(? ? ? ?) 89 98 ? ? ? ? 89 98 ? ? ? ? 75 09 66 C7 81 I(? ? ? ?) 03 00 '
+    ..'89 98 I(? ? ? ?) E9',
+    function(mode,player,lord,serial,unitSerial,unitState,killer)
+      if mode~=A.gameMode or player~=A.localPlayer or lord~=A.playerLord or unitSerial~=A.unitSerial
+          or unitState~=A.unitState then return false end
+      A.playerLordSerial,A.playerLordKiller=serial,killer;return true
+    end)
+  case('editor.initial-levels','81 3D I(? ? ? ?) EA 03 00 00 0F 85 ? ? ? ? 66 31 2D I(? ? ? ?) E9',
+    function(screen,levels)
+      if screen~=A.screen then return false end
+      A.initialLevels=levels;return true
+    end)
+end
 return M

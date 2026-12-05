@@ -170,5 +170,11 @@
   "selectionBytes": 400,
   "clearLocalSelection": 5460304,
   "displayElementVisible": 4912864,
-  "setDisplayElement": 4912720
+  "setDisplayElement": 4912720,
+  "editorHalt": 33455592,
+  "connectionView": 35318932,
+  "eraseLandAnimals": 5440176,
+  "playerLordSerial": 18210804,
+  "playerLordKiller": 18210824,
+  "initialLevels": 18339190
 }

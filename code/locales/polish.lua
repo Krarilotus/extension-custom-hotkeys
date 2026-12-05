@@ -58,4 +58,11 @@ return {
  pan='Przesuń widok ',target='Przesuń cel ',fine='Przesuń cel precyzyjnie ',
  ['group.hotkeys']='Skróty',['group.menu']='Menu',['group.game']='Gra',
  ['group.target']='Celowanie',['group.camera']='Widok',['group.unit']='Jednostki',['group.build']='Budowa',
+ ['group.editor']='Edytor map',
+ ['editor.time-halt']='Zatrzymaj lub wznów czas',
+ ['editor.connections']='Przełącz warstwy połączeń',
+ ['editor.erase-animals']='Usuń zwierzęta lądowe',
+ ['editor.respawn-lord']='Odrodź swojego lorda',
+ ['editor.map-settings']='Otwórz lub zamknij ustawienia mapy',
+ ['editor.initial-levels']='Przełącz poziomy początkowe (edycja scenariusza)',
 }

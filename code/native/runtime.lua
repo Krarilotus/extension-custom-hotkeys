@@ -21,6 +21,7 @@ function M.start(language)
   local platform=Platform.new(tonumber(ffi.cast('int32_t *',A.gameWindow)[0]))
   local catalog=Catalog.production(remote.interface.extensionActions())
   local scene=Scene.new(platform,function() return remote.interface.recorderInputState() end)
+  local mapEditor=require('code/native/map_editor').new(scene)
   local function extensionAction(id,phase,context,event)
     local info=context and {owner=context.owner,panel=context.panel,modal=context.modal,
       screen=context.screen,state=context.state,authority=context.authority}
@@ -58,6 +59,7 @@ function M.start(language)
       if id=='view.lower-buildings' then cursor:cancel();return lowering:start(context) end
       if id:sub(1,11)=='camera.pan.' then cursor:cancel();return camera:start(id,context) end
       if controls[id] then return navigation:activateMatching(controls[id],context) end
+      if id:sub(1,7)=='editor.' then return mapEditor(id) end
       if id:sub(1,5)=='view.' or id:sub(1,11)=='unit.group.' or id:sub(1,13)=='camera.group.'
           or id=='game.save.open' or id=='game.load.open' then cursor:cancel() end
       return worldActions:dispatch(id,context,nativeBinding,event)

@@ -27,13 +27,19 @@ function M:filter(query, group)
   self.reassignment=nil
   local needle=self.fold(query)
   self.rows={}
+  -- The Map Editor group also lists every other action that works in the
+  -- editor, after its own.
+  local shared={}
   for _,action in ipairs(self.catalog.editorOrdered or self.catalog.ordered) do
     local actionGroup=action.group or action.id:match('^([^.]+)')
     local label=self.labels(action.label)
-    if (not group or group==actionGroup) and self.fold(label):find(needle,1,true) then
-      self.rows[#self.rows+1]={id=action.id,label=label,group=actionGroup}
+    local member=not group or group==actionGroup
+    if (member or (group=='editor' and action.mapEditor)) and self.fold(label):find(needle,1,true) then
+      local rows=member and self.rows or shared
+      rows[#rows+1]={id=action.id,label=label,group=group or actionGroup}
     end
   end
+  for _,row in ipairs(shared) do self.rows[#self.rows+1]=row end
   self.selected,self.first=1,1
   self.cachedView=nil
   return true

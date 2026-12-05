@@ -58,4 +58,11 @@ return {
  pan='Sposta visuale ',target='Sposta bersaglio ',fine='Sposta con precisione il bersaglio ',
  ['group.hotkeys']='Tasti',['group.menu']='Menu',['group.game']='Gioco',
  ['group.target']='Bersagli',['group.camera']='Visuale',['group.unit']='Unità',['group.build']='Costruzione',
+ ['group.editor']='Editor mappe',
+ ['editor.time-halt']='Ferma o riprendi il tempo',
+ ['editor.connections']='Cambia livello dei collegamenti',
+ ['editor.erase-animals']='Rimuovi gli animali terrestri',
+ ['editor.respawn-lord']='Fai ricomparire il tuo signore',
+ ['editor.map-settings']='Apri o chiudi le impostazioni della mappa',
+ ['editor.initial-levels']='Attiva o disattiva i livelli iniziali (Modifica scenario)',
 }

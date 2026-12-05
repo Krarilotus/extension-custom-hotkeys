@@ -47,4 +47,11 @@ return {
  pan='حرکت دوربین به ',target='حرکت هدف به ',fine='حرکت دقیق هدف به ',
  ['group.hotkeys']='میانبرها',['group.menu']='منوها',['group.game']='بازی',
  ['group.target']='هدف‌گیری',['group.camera']='دوربین',['group.unit']='نیروها',['group.build']='ساخت‌وساز',
+ ['group.editor']='ویرایشگر نقشه',
+ ['editor.time-halt']='توقف یا ادامه زمان',
+ ['editor.connections']='تغییر لایه‌های اتصال',
+ ['editor.erase-animals']='حذف حیوانات خشکی',
+ ['editor.respawn-lord']='بازگرداندن فرمانروای خود',
+ ['editor.map-settings']='باز یا بستن تنظیمات نقشه',
+ ['editor.initial-levels']='تغییر سطح‌های آغازین (ویرایش سناریو)',
 }

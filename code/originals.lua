@@ -51,4 +51,13 @@ for mods=0,3 do
     end
   end
 end
+-- Windows sends Alt and Shift+Alt chords as WM_SYSKEYDOWN; Ctrl+Alt is WM_KEYDOWN.
+local A=require('code/addresses')
+for _,chord in ipairs(require('code/map_editor')) do
+  if not chord.binding or A[chord.binding] then
+    for _,scan in ipairs(chord.scans) do
+      for _,mods in ipairs({4,6}) do add(chord.id,scan,mods) end
+    end
+  end
+end
 return entries

@@ -103,4 +103,11 @@ for slot=1,12 do
   entries[#entries+1]={id='grid.slot.'..slot,contexts={'game.build','game.build.slide','game.status'},states={'live-sp','live-mp'},
     command=true,default=false}
 end
+local A=require('code/addresses')
+for _,chord in ipairs(require('code/map_editor')) do
+  if not chord.binding or A[chord.binding] then
+    entries[#entries+1]={id=chord.id,contexts=chord.contexts,states={'editor'},command=false,
+      default={scan=chord.scans[1],extended=false,mods=4}}
+  end
+end
 return entries

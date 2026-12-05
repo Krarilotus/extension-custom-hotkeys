@@ -58,4 +58,11 @@ return {
  pan='Mover cámara ',target='Mover objetivo ',fine='Mover objetivo con precisión ',
  ['group.hotkeys']='Teclas',['group.menu']='Menús',['group.game']='Juego',
  ['group.target']='Objetivos',['group.camera']='Cámara',['group.unit']='Unidades',['group.build']='Construcción',
+ ['group.editor']='Editor de mapas',
+ ['editor.time-halt']='Detener o reanudar el tiempo',
+ ['editor.connections']='Cambiar capa de conexiones',
+ ['editor.erase-animals']='Quitar los animales terrestres',
+ ['editor.respawn-lord']='Hacer reaparecer a tu señor',
+ ['editor.map-settings']='Abrir o cerrar los ajustes del mapa',
+ ['editor.initial-levels']='Alternar niveles iniciales (Editar escenario)',
 }

@@ -58,4 +58,11 @@ return {
  pan='Déplacer la caméra ',target='Déplacer la cible ',fine='Déplacer finement la cible ',
  ['group.hotkeys']='Raccourcis',['group.menu']='Menus',['group.game']='Jeu',
  ['group.target']='Ciblage',['group.camera']='Caméra',['group.unit']='Unités',['group.build']='Construction',
+ ['group.editor']='Éditeur de cartes',
+ ['editor.time-halt']='Arrêter ou reprendre le temps',
+ ['editor.connections']='Changer de calque de connexion',
+ ['editor.erase-animals']='Retirer les animaux terrestres',
+ ['editor.respawn-lord']='Faire réapparaître votre seigneur',
+ ['editor.map-settings']='Ouvrir ou fermer les paramètres de la carte',
+ ['editor.initial-levels']='Basculer les niveaux initiaux (Modifier le scénario)',
 }

@@ -47,4 +47,11 @@ return {
  pan='Переместить камеру ',target='Переместить цель ',fine='Точно переместить цель ',
  ['group.hotkeys']='Горячие клавиши',['group.menu']='Меню',['group.game']='Игра',
  ['group.target']='Наведение',['group.camera']='Камера',['group.unit']='Войска',['group.build']='Строительство',
+ ['group.editor']='Редактор карт',
+ ['editor.time-halt']='Остановить или продолжить время',
+ ['editor.connections']='Переключить слои связей',
+ ['editor.erase-animals']='Убрать наземных животных',
+ ['editor.respawn-lord']='Возродить своего лорда',
+ ['editor.map-settings']='Открыть или закрыть настройки карты',
+ ['editor.initial-levels']='Переключить начальные уровни (редактор сценария)',
 }

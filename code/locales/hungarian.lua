@@ -47,4 +47,11 @@ return {
  pan='Kamera mozgatása: ',target='Cél mozgatása: ',fine='Cél finom mozgatása: ',
  ['group.hotkeys']='Gyorsbillentyűk',['group.menu']='Menük',['group.game']='Játék',
  ['group.target']='Célzás',['group.camera']='Kamera',['group.unit']='Egységek',['group.build']='Építés',
+ ['group.editor']='Pályaszerkesztő',
+ ['editor.time-halt']='Idő megállítása / folytatása',
+ ['editor.connections']='Kapcsolati rétegek váltása',
+ ['editor.erase-animals']='Szárazföldi állatok eltávolítása',
+ ['editor.respawn-lord']='Saját nagyúr újraélesztése',
+ ['editor.map-settings']='Pályabeállítások megnyitása / bezárása',
+ ['editor.initial-levels']='Kezdőértékek váltása (Forgatókönyv szerkesztése)',
 }

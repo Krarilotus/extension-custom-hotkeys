@@ -47,4 +47,11 @@ return {
  pan='Kamerayı kaydır: ',target='Hedefi taşı: ',fine='Hedefi hassas taşı: ',
  ['group.hotkeys']='Kısayollar',['group.menu']='Menüler',['group.game']='Oyun',
  ['group.target']='Hedefleme',['group.camera']='Kamera',['group.unit']='Birimler',['group.build']='İnşaat',
+ ['group.editor']='Harita düzenleyici',
+ ['editor.time-halt']='Zamanı durdur / sürdür',
+ ['editor.connections']='Bağlantı katmanını değiştir',
+ ['editor.erase-animals']='Kara hayvanlarını kaldır',
+ ['editor.respawn-lord']='Kendi lordunu yeniden doğur',
+ ['editor.map-settings']='Harita ayarlarını aç / kapat',
+ ['editor.initial-levels']='Başlangıç düzeylerini değiştir (Senaryo düzenleme)',
 }

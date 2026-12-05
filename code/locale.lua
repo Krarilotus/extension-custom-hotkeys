@@ -100,6 +100,13 @@ for id,names in pairs({
   ['unit.stance.stand-ground']={'Stand ground','Stellung halten'},
   ['unit.stance.defensive']={'Defensive stance','Defensive Haltung'},
   ['unit.stance.aggressive']={'Aggressive stance','Aggressive Haltung'},
+  ['group.editor']={'Map editor','Karteneditor'},
+  ['editor.time-halt']={'Halt or resume time','Zeit anhalten oder fortsetzen'},
+  ['editor.connections']={'Cycle connection layers','Verbindungsebenen durchschalten'},
+  ['editor.erase-animals']={'Remove land animals','Landtiere entfernen'},
+  ['editor.respawn-lord']={'Respawn your lord','Eigenen Burgherrn neu erscheinen lassen'},
+  ['editor.map-settings']={'Open or close map settings','Karteneinstellungen öffnen oder schließen'},
+  ['editor.initial-levels']={'Toggle initial levels (Edit Scenario)','Startwerte umschalten (Szenario bearbeiten)'},
 }) do en[id]=names[1];de[id]=names[2] end
 en['game.quickload']='Quickload'
 de['game.quickload']='Schnellladen'
