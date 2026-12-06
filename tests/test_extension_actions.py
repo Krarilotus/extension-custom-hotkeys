@@ -303,7 +303,7 @@ def test_barrier_stops_same_context_wheel_burst(actions):
 def test_changed_provider_action_sets_its_saved_chord_aside(actions):
     actions.execute("""
       local tree={bindings={example={zoom={wheel='up',mods=1},third=key(66,4)},
-        ['custom-hotkeys']={game={quicksave=key(65,0)}}}}
+        ['custom-hotkeys']={game={quicksave=key(65,2)}}}}
       -- The provider's next version makes the same action a hold, which
       -- cannot use the wheel, and moves another action onto the same chord.
       local after=Registry.new()

@@ -2,7 +2,7 @@
 -- bindings and dispatch contexts. Preserve native/control order inside each task.
 -- `mapEditor` marks actions an editor owner allows, which the Map Editor list adds.
 local M={order={'navigation','saving','camera','selection','buildings',
-  'construction','commands','siege','grid','targeting','editor'}}
+  'construction','commands','siege','grid','targeting','taunts','editor'}}
 local exact={
   ['hotkeys.open']='navigation',['menu.next']='navigation',
   ['menu.previous']='navigation',['menu.activate']='navigation',
@@ -12,6 +12,7 @@ local exact={
 }
 local function group(id)
   if exact[id] then return exact[id] end
+  if id:match('^game%.taunt%.') then return 'taunts' end
   if id:match('^game%.') then return 'saving' end
   if id:match('^unit%.group%.') or id:match('^camera%.group%.') then return 'selection' end
   if id:match('^camera%.return%.') or id:match('^menu%.focus%.')

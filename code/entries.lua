@@ -104,6 +104,13 @@ for slot=1,12 do
     command=true,default=false}
 end
 local A=require('code/addresses')
+-- The game's taunts: F1-F10 send 1-10, Ctrl+F1-F10 send 11-20.
+if A.sendTaunt then
+  for taunt=1,20 do
+    entries[#entries+1]={id='game.taunt.'..taunt,contexts=world,states={'live-sp','live-mp'},command=true,
+      default={scan=58+(taunt-1)%10+1,extended=false,mods=taunt>10 and 1 or 0}}
+  end
+end
 for _,chord in ipairs(require('code/map_editor')) do
   if not chord.binding or A[chord.binding] then
     entries[#entries+1]={id=chord.id,contexts=chord.contexts,states={'editor'},command=false,

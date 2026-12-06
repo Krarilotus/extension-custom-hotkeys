@@ -176,5 +176,9 @@
   "eraseLandAnimals": 5440176,
   "playerLordSerial": 18210804,
   "playerLordKiller": 18210824,
-  "initialLevels": 18339190
+  "initialLevels": 18339190,
+  "tauntRecipients": 27421136,
+  "tauntReplyOwner": 37734632,
+  "tauntReply": 5050512,
+  "sendTaunt": 4782160
 }

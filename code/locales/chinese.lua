@@ -11,6 +11,7 @@ return {
  ['group.selection']='编队',['group.buildings']='建筑面板',
  ['group.construction']='建造',['group.commands']='单位命令',
  ['group.siege']='攻城器械',['group.targeting']='目标控制',
+ taunt='嘲讽 ',['group.taunts']='嘲讽',
  ['nativeKey']='%s（游戏原有）',['nativeAgain']='再次按%s（游戏原有）',
  gridSlot='网格位置', ['group.grid']='网格',
  ['preset.game-default']='游戏默认',['preset.modern-rts']='现代即时战略',['preset.grid']='网格',

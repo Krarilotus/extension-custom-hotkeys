@@ -15,6 +15,7 @@ return {
  ['group.commands']='Ordres',
  ['group.siege']='Siège',
  ['group.targeting']='Ciblage',
+ taunt='Provocation ',['group.taunts']='Provocations',
  ['nativeKey']='%s (jeu)',
  ['nativeAgain']='%s encore (jeu)',
  gridSlot='Case de grille ',['group.grid']='Grille',

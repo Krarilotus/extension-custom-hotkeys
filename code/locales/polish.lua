@@ -15,6 +15,7 @@ return {
  ['group.commands']='Rozkazy',
  ['group.siege']='Oblężenie',
  ['group.targeting']='Celowanie',
+ taunt='Obelga ',['group.taunts']='Obelgi',
  ['nativeKey']='%s (gra)',
  ['nativeAgain']='%s ponownie (gra)',
  gridSlot='Pole siatki ',['group.grid']='Siatka',

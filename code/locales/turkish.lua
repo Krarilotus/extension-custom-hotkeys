@@ -11,6 +11,7 @@ return {
  ['group.selection']='Gruplar',['group.buildings']='Bina panelleri',
  ['group.construction']='İnşaat',['group.commands']='Emirler',
  ['group.siege']='Kuşatma makineleri',['group.targeting']='Hedefleme',
+ taunt='Alay ',['group.taunts']='Alaylar',
  ['nativeKey']='%s (oyun)',['nativeAgain']='%s tekrar (oyun)',
  gridSlot='Izgara konumu ',['group.grid']='Izgara',
  ['preset.game-default']='Oyunun varsayılanı',['preset.modern-rts']='Modern RTS',['preset.grid']='Izgara',

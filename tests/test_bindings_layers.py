@@ -104,12 +104,12 @@ def test_a_failed_migration_write_is_written_by_the_next_apply(lua):
       local c=Catalog.production()
       local config=memoryConfig();config.failed=true
       local source=Bindings.source(c,{},{})
-      source.legacy={layout='game-default',explicit={['game.quicksave']=key(65,1),['ext.gone.act']=key(40)}}
+      source.legacy={layout='game-default',explicit={['game.quicksave']=key(65,3),['ext.gone.act']=key(40)}}
       local r=Router.new(c,Catalog.defaults(c),adapter)
       local b=Bindings.new(c,source,config,r)
       assert(not b.migration.saved and r.bindings['game.quicksave'].scan==65)
       config.failed=false
-      b:begin();assert(b:bind('game.quickload',key(66,1)));assert(b:apply())
+      b:begin();assert(b:bind('game.quickload',key(66,3)));assert(b:apply())
       local written={}
       for _,change in ipairs(config.saves[1]) do written[table.concat(change.path,'.')]=true end
       assert(written['bindings.custom-hotkeys.game.quicksave'] and written['bindings.gone.act'])

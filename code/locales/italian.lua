@@ -15,6 +15,7 @@ return {
  ['group.commands']='Ordini',
  ['group.siege']='Assedio',
  ['group.targeting']='Bersagli',
+ taunt='Provocazione ',['group.taunts']='Provocazioni',
  ['nativeKey']='%s (gioco)',
  ['nativeAgain']='%s ancora (gioco)',
  gridSlot='Casella della griglia ',['group.grid']='Griglia',

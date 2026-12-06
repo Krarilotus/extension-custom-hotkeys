@@ -11,6 +11,7 @@ return {
  ['group.selection']='Csoportok',['group.buildings']='Épületpanelek',
  ['group.construction']='Építés',['group.commands']='Parancsok',
  ['group.siege']='Ostromgépek',['group.targeting']='Célzás',
+ taunt='Sértés ',['group.taunts']='Sértések',
  ['nativeKey']='%s (játék)',['nativeAgain']='%s ismét (játék)',
  gridSlot='Rácshely: ',['group.grid']='Rács',
  ['preset.game-default']='Játék alapértékei',['preset.modern-rts']='Modern RTS',['preset.grid']='Rács',

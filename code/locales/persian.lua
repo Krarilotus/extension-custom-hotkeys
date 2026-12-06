@@ -11,6 +11,7 @@ return {
  ['group.selection']='گروه‌ها',['group.buildings']='پنل ساختمان‌ها',
  ['group.construction']='ساخت‌وساز',['group.commands']='فرمان‌ها',
  ['group.siege']='ابزار محاصره',['group.targeting']='هدف‌گیری',
+ taunt='تمسخر ',['group.taunts']='تمسخرها',
  ['nativeKey']='%s (بازی)',['nativeAgain']='دوباره %s (بازی)',
  gridSlot='خانه شبکه ',['group.grid']='شبکه‌ای',
  ['preset.game-default']='پیش‌فرض بازی',['preset.modern-rts']='RTS نوین',['preset.grid']='شبکه‌ای',

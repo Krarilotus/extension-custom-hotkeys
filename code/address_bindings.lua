@@ -238,4 +238,24 @@ function M.editor(utils,addresses,report)
       A.initialLevels=levels;return true
     end)
 end
+
+-- The taunt case of the game's F1-F10 key handler and the chat panel's taunt
+-- button, unique in Crusader and Extreme 1.41. Without both the taunt keys stay
+-- with the game and are reported.
+function M.taunts(utils,addresses,report)
+  local A=addresses
+  local ok,_,mode,control,recipients,queue,message,synchrony,replyOwner,reply=pcall(utils.AOBExtract,
+    'BF 03 00 00 00 39 3D I(? ? ? ?) 0F 85 ? ? ? ? B9 ? ? ? ? E8 ? ? ? ? 85 C0 74 ? 39 1D I(? ? ? ?) '
+    ..'89 2D I(? ? ? ?) 89 2D ? ? ? ? 89 2D ? ? ? ? 89 2D ? ? ? ? 89 2D ? ? ? ? 89 2D ? ? ? ? 89 2D ? ? ? ? '
+    ..'89 2D ? ? ? ? 74 03 83 C6 0A 83 C6 91 6A 0E B9 I(? ? ? ?) 89 35 I(? ? ? ?) E8 ? ? ? ? '
+    ..'83 3D I(? ? ? ?) 63 75 ? 83 3D ? ? ? ? 06 74 ? B9 I(? ? ? ?) @(E8 ? ? ? ?)')
+  if not (ok and mode==A.gameMode and control==A.controlHeld and synchrony==A.synchronyMode) then
+    return report('game.taunt')
+  end
+  local operand=function(value) return utils.bytesToAOBString(utils.intToBytes(value)) end
+  local found,button=pcall(utils.AOBExtract,'8B 44 24 04 6A 0E B9 '..operand(queue)..' A3 '..operand(message)
+    ..' E8 ? ? ? ? C3')
+  if not (found and button) then return report('game.taunt') end
+  A.tauntRecipients,A.tauntReplyOwner,A.tauntReply,A.sendTaunt=recipients,replyOwner,reply,button
+end
 return M

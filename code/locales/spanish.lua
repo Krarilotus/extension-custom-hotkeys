@@ -15,6 +15,7 @@ return {
  ['group.commands']='Órdenes',
  ['group.siege']='Asedio',
  ['group.targeting']='Objetivos',
+ taunt='Provocación ',['group.taunts']='Provocaciones',
  ['nativeKey']='%s (juego)',
  ['nativeAgain']='%s otra vez (juego)',
  gridSlot='Casilla de cuadrícula ',['group.grid']='Cuadrícula',

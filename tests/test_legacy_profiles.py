@@ -70,7 +70,7 @@ def test_only_chords_that_differ_from_the_layout_and_provider_entries_become_exp
       local grid=c.presets.grid.bindings
       local bindings={}
       for id,value in pairs(grid) do bindings[id]=value end
-      bindings['game.quicksave']=key(65,1)
+      bindings['game.quicksave']=key(65,3)
       bindings['grid.slot.1']=false
       bindings['ext.zoom.in']={wheel='up',mods=1}
       bindings['retired.action']=key(66)
@@ -105,7 +105,7 @@ def test_migration_writes_the_whole_profile_with_its_layout_and_reset_keeps_it_d
       local Legacy=require('code/legacy_profiles')
       local c=Catalog.production()
       local doc={schema=3,active='Mine',profiles={Mine={preset='game-default',
-        bindings={['game.quicksave']=key(65,1)},unavailable={['ext.gone.act']=key(67)}}}}
+        bindings={['game.quicksave']=key(65,3)},unavailable={['ext.gone.act']=key(67)}}}}
       local config=memoryConfig()
       local source=Bindings.source(c,config.tree,config.tree)
       source.legacy=Legacy.explicit(c,doc)

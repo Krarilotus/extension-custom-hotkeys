@@ -11,6 +11,7 @@ return {
  ['group.selection']='Группы',['group.buildings']='Панели зданий',
  ['group.construction']='Строительство',['group.commands']='Приказы',
  ['group.siege']='Осадные машины',['group.targeting']='Наведение',
+ taunt='Насмешка ',['group.taunts']='Насмешки',
  ['nativeKey']='%s (игра)',['nativeAgain']='%s повторно (игра)',
  gridSlot='Ячейка сетки ',['group.grid']='Сетка',
  ['preset.game-default']='Стандарт игры',['preset.modern-rts']='Современная RTS',['preset.grid']='Сетка',

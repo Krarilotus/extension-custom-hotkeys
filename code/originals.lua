@@ -53,6 +53,13 @@ for mods=0,3 do
 end
 -- Windows sends Alt and Shift+Alt chords as WM_SYSKEYDOWN; Ctrl+Alt is WM_KEYDOWN.
 local A=require('code/addresses')
+-- Taunts on their own keys stay with the game's key handler.
+if A.sendTaunt then
+  for taunt=1,20 do
+    entries[#entries+1]={action='game.taunt.'..taunt,forward=true,
+      binding={scan=58+(taunt-1)%10+1,extended=false,mods=taunt>10 and 1 or 0}}
+  end
+end
 for _,chord in ipairs(require('code/map_editor')) do
   if not chord.binding or A[chord.binding] then
     for _,scan in ipairs(chord.scans) do

@@ -93,7 +93,7 @@ def test_config_switch_provider_removal_and_export_round_trip(game):
     loaded.save(a)
     start(str(a), False)
     assert scan('ext.zoom.in') is None
-    lua.execute("apply(function(s) return s:bind('game.quicksave',key(65,1)) end)")
+    lua.execute("apply(function(s) return s:bind('game.quicksave',key(65,3)) end)")
     assert sparse_entries(a)['zoom']['in']['contents']['suggested-value'] is False
     loaded = Launcher.load(a, P2)
     loaded.active = BASE + ['p2']
@@ -139,7 +139,7 @@ def test_a_0_2_profile_is_imported_once_even_after_the_launcher_drops_the_module
     a = tmp / 'a.yml'
     Launcher(BASE).save(a)
     lua.execute("""
-      legacy={layout='grid',explicit={['game.quicksave']=key(65,1),['ext.zoom.in']=false}}
+      legacy={layout='grid',explicit={['game.quicksave']=key(65,3),['ext.zoom.in']=false}}
       start(target_a,nil,legacy)
       assert(session.committed.active=='grid' and scan('game.quicksave')==65 and legacyImported)
       apply(function(s) return s:reset('game.quicksave') end)
