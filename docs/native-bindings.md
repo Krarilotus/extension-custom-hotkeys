@@ -187,3 +187,29 @@ Panel IDs are game enum data, not executable addresses or replacement hooks.
 The read-only original menu inventory (SHC SHA3bb0a8c1) supplies control membership;
 unit stance61/62 comes from the existing verified `WorldActions:dispatch` guard.
 No owner API addition is needed. The existing runtime AOB APIs are unchanged.
+
+## 0.3.4 map editor chords
+
+Reuse: the WM_SYSKEYDOWN chords go through the existing winProcHandler chain,
+`Router` original-key masking and `Scene:resolve`, which adds the owners
+`editor.properties` (screen 17), `editor.settings` (its Map Settings modal 31)
+and `editor.scenario` (screen 1002) beside `editor.map`, all in game mode 1.
+Map Settings uses the UI owner's `game.UI.activateModalMenu` with
+`MenuModalComposition1`, the same function and object as the native case.
+Connection layers call the existing `setDisplayElement` binding.
+
+`address_bindings.editor` reads each remaining case once during preparation and
+compares its operands with bindings resolved above. A missing or different case
+logs an ERROR naming the chord and leaves both its action and its original key
+out of the catalog, so the game keeps the chord. Patterns are unique in the
+original 1.41 executables (SHA-256 3bb0a8c1 / 55648e6b):
+
+| Chord | Case (Crusader / Extreme) | Checked against | New binding (Crusader / Extreme) |
+| --- | --- | --- | --- |
+| Alt+H | 0x4B4849 / 0x4B49B9 | gameMode, halted | editorHalt 0x1FE7DE8 / 0x2A7B2E8 |
+| Alt+D | 0x4B489D / 0x4B4A0D | screen, gameMode, setDisplayElement | connectionView 0x21AEC94 / 0x2C42194 |
+| Alt+E | 0x4B490A / 0x4B4A7A | screen, gameMode, units | eraseLandAnimals 0x5302B0 / 0x5306D0 |
+| Alt+V | 0x4B4A23 / 0x4B4B93 | gameMode, localPlayer, playerLord, unitSerial, unitState | playerLordSerial 0x115DFF4 / 0x11F0C34, playerLordKiller 0x115E008 / 0x11F0C48 |
+| Alt+` / Alt+' | 0x4B4AC0 / 0x4B4C30 | screen | initialLevels 0x117D576 / 0x12101B6 |
+
+These addresses are evidence only; runtime uses the scanned values.

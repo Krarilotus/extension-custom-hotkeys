@@ -18,7 +18,7 @@ def test_scenario_editor_only_grants_view_actions(lua):
         assert(c.state=='editor' and c.owner=='editor.map' and not c.authority)
         for id,action in pairs(production.actions) do
           if Context.allows(action,c) then
-            assert(id:find('^camera%.pan%.') or id=='view.toggle-zoom'
+            assert(id:find('^camera%.pan%.') or id:find('^editor%.') or id=='view.toggle-zoom'
               or id=='view.toggle-interface' or id=='view.rotate-left' or id=='view.rotate-right',id)
           end
         end
@@ -34,7 +34,11 @@ def test_scenario_editor_only_grants_view_actions(lua):
         s.modal=25;assert(not scene:resolve());s.modal=-1
         s.delay=10;assert(not scene:resolve());s.delay=-1
       end
-      s.screen=17;assert(not scene:resolve())
+      for screen,owner in pairs({[17]='editor.properties',[1002]='editor.scenario'}) do
+        s.screen=screen;assert(Context.resolve(scene:resolve()).owner==owner)
+      end
+      s.screen=17;s.modal=31;assert(Context.resolve(scene:resolve()).owner=='editor.settings')
+      s.screen=1002;assert(not scene:resolve())
     ''')
 
 

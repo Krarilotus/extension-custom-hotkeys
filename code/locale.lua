@@ -100,7 +100,16 @@ for id,names in pairs({
   ['unit.stance.stand-ground']={'Stand ground','Stellung halten'},
   ['unit.stance.defensive']={'Defensive stance','Defensive Haltung'},
   ['unit.stance.aggressive']={'Aggressive stance','Aggressive Haltung'},
+  ['group.editor']={'Map editor','Karteneditor'},
+  ['editor.time-halt']={'Halt or resume time','Zeit anhalten oder fortsetzen'},
+  ['editor.connections']={'Cycle connection layers','Verbindungsebenen durchschalten'},
+  ['editor.erase-animals']={'Remove land animals','Landtiere entfernen'},
+  ['editor.respawn-lord']={'Respawn your lord','Eigenen Burgherrn neu erscheinen lassen'},
+  ['editor.map-settings']={'Open or close map settings','Karteneinstellungen öffnen oder schließen'},
+  ['editor.initial-levels']={'Toggle initial levels (Edit Scenario)','Startwerte umschalten (Szenario bearbeiten)'},
 }) do en[id]=names[1];de[id]=names[2] end
+en.taunt='Taunt ';de.taunt='Beleidigung '
+en['group.taunts']='Taunts';de['group.taunts']='Beleidigungen'
 en['game.quickload']='Quickload'
 de['game.quickload']='Schnellladen'
 en['game.quicksave']='Quicksave'
@@ -160,6 +169,7 @@ function M.new(language,nativeText,extensionLabels)
   chosen['wheel.up'],chosen['wheel.down'],chosen.press=wheel[1],wheel[2],wheel[3]
   local controls,buildings,cache={},{},{}
   for slot=1,12 do chosen['grid.slot.'..slot]=(chosen.gridSlot or en.gridSlot)..slot end
+  for taunt=1,20 do chosen['game.taunt.'..taunt]=chosen.taunt..taunt end
   for group=0,9 do
     chosen['unit.group.assign.'..group]=(chosen.assignGroup or en.assignGroup)..group
     chosen['unit.group.recall.'..group]=(chosen.recallGroup or en.recallGroup)..group

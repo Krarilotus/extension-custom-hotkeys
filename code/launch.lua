@@ -9,6 +9,11 @@ function M.prepare(modulePath,registry)
   local addresses=require('code/addresses')
   local bindings=require('code/address_bindings')
   for name,value in pairs(bindings.resolve(core,utils,access.game,cffi)) do addresses[name]=value end
+  local function nativeOnly(id)
+    log(ERROR,'Custom Hotkeys: '..id..' stays with the game, its native code was not found')
+  end
+  bindings.editor(utils,addresses,nativeOnly)
+  bindings.taunts(utils,addresses,nativeOnly)
   local legacy=require('code/ucp_storage').new(io)
   local ConfigFile=require('code/config_file')
   local files=ConfigFile.files(io,os)

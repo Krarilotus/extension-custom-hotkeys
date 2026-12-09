@@ -11,6 +11,16 @@ gameplay bindings available after a closed ally dialog or during an AI lord
 video, and supports quicksave/quickload with compatible Save and Load menu
 extensions such as Autosave. Startup failures are logged.
 
+The Map Editor group holds the game's editor chords: Alt+H halts time, Alt+D
+cycles the connection layers, Alt+E removes land animals, Alt+V respawns your
+lord, Alt+comma opens or closes Map Settings and Alt+` or Alt+' toggles initial
+levels in Edit Scenario. The group also lists every other action that works in
+the editor, including other modules' editor actions.
+
+The Taunts group holds the game's taunts for skirmish and multiplayer: F1-F10
+send taunts 1-10 and Ctrl+F1-F10 taunts 11-20. On these keys the game sends
+them itself; a rebound taunt goes out through the game's taunt button.
+
 It shortens native build-category and placement-return menu switches for hotkeys, so the next panel accepts its keys on the next game frame.
 The editor remains in the game's main and in-game Options menus.
 It also allows the same binding in different native construction/unit

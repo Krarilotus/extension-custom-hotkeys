@@ -57,7 +57,14 @@ function M:dispatch(id,context,nativeBinding,event)
         or (context.owner~='game.build' and context.owner~='game.status') then return false end
   elseif (context.state~='live-sp' and context.state~='live-mp') or not context.authority
       or (context.owner~='game.build' and context.owner~='game.status') then return false end
+  local taunt=tonumber(id:match('^game%.taunt%.(%d+)$'))
+  if taunt and nativeBinding then return 'native' end
   local s=a.snapshot()
+  if taunt then
+    -- The game sends taunts in skirmish and multiplayer matches only.
+    if s.mode~=3 then return false end
+    a.taunt(taunt,s.synchronyMode);return true
+  end
   if id:sub(1,8)=='pointer.' then
     if not a.pointerAllowed(event and event.position) then
       return event and event.button and 'pointer-native' or false

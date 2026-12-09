@@ -1,7 +1,8 @@
 -- Presentation only: player tasks, independent of action IDs, translated names,
 -- bindings and dispatch contexts. Preserve native/control order inside each task.
+-- `mapEditor` marks actions an editor owner allows, which the Map Editor list adds.
 local M={order={'navigation','saving','camera','selection','buildings',
-  'construction','commands','siege','grid','targeting'}}
+  'construction','commands','siege','grid','targeting','taunts','editor'}}
 local exact={
   ['hotkeys.open']='navigation',['menu.next']='navigation',
   ['menu.previous']='navigation',['menu.activate']='navigation',
@@ -11,6 +12,7 @@ local exact={
 }
 local function group(id)
   if exact[id] then return exact[id] end
+  if id:match('^game%.taunt%.') then return 'taunts' end
   if id:match('^game%.') then return 'saving' end
   if id:match('^unit%.group%.') or id:match('^camera%.group%.') then return 'selection' end
   if id:match('^camera%.return%.') or id:match('^menu%.focus%.')
@@ -22,12 +24,16 @@ local function group(id)
   if id:match('^unit%.control%.') then return 'siege' end
   if id:match('^grid%.slot%.') then return 'grid' end
   if id:match('^target%.') then return 'targeting' end
+  if id:match('^editor%.') then return 'editor' end
   error('editor.group-missing: '..id)
 end
 function M.attach(catalog)
   local buckets,extensions={},{}
   for _,id in ipairs(M.order) do buckets[id]={} end
   for _,action in ipairs(catalog.ordered) do
+    for owner in pairs(action.contexts) do
+      if owner:match('^editor%.') then action.mapEditor=true end
+    end
     local bucket
     if action.extension then
       -- Categories are presentation data. Use the module namespace plus the

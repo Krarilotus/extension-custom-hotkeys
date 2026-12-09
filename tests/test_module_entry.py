@@ -46,7 +46,7 @@ def test_bootstrap_uses_ucp_game_language_only_after_init(lua):
       json={encode=function() return 'receipt' end};log=function() end
       package.loaded['code/native/interface']={open=function() return {},{} end}
       package.loaded['code/address_bindings']={resolve=function()
-        assert(not initialized);return reference_addresses end}
+        assert(not initialized);return reference_addresses end,editor=function() end,taunts=function() end}
       package.loaded['jit']={off=function() jitOff=true end}
       package.loaded['ui']=nil
       package.preload['ui']=function()

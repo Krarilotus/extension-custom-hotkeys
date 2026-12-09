@@ -7,6 +7,7 @@ all[#all+1]='game.build';all[#all+1]='game.status'
 local world={'game.build','game.status'}
 local worldCameraStates={'live-sp','live-mp','replay'}
 local cameraContexts={'game.build','game.status','editor.map'}
+local panContexts={'game.build','game.build.slide','game.switch','game.status','editor.map'}
 local cameraStates={'editor',(table.unpack or unpack)(require('code/context').worldViewStates)}
 parents[#parents+1]='menu.options';parents[#parents+1]='menu.load'
 local navigation={'game.build','game.status','game.options','game.load'}
@@ -75,7 +76,7 @@ for _,id in ipairs({'target.up','target.down','target.left','target.right',
     command=id=='target.confirm',default=false}
 end
 for _,pan in ipairs({{'up',17},{'left',30},{'down',31},{'right',32}}) do
-  entries[#entries+1]={id='camera.pan.'..pan[1],contexts=cameraContexts,states=cameraStates,
+  entries[#entries+1]={id='camera.pan.'..pan[1],contexts=panContexts,states=cameraStates,
     command=false,behavior='hold-local',default={scan=pan[2],extended=false,mods=0}}
 end
 for _,action in ipairs({{'camera.cycle.signposts',31,4},
@@ -101,5 +102,19 @@ end
 for slot=1,12 do
   entries[#entries+1]={id='grid.slot.'..slot,contexts={'game.build','game.build.slide','game.status'},states={'live-sp','live-mp'},
     command=true,default=false}
+end
+local A=require('code/addresses')
+-- The game's taunts: F1-F10 send 1-10, Ctrl+F1-F10 send 11-20.
+if A.sendTaunt then
+  for taunt=1,20 do
+    entries[#entries+1]={id='game.taunt.'..taunt,contexts=world,states={'live-sp','live-mp'},command=true,
+      default={scan=58+(taunt-1)%10+1,extended=false,mods=taunt>10 and 1 or 0}}
+  end
+end
+for _,chord in ipairs(require('code/map_editor')) do
+  if not chord.binding or A[chord.binding] then
+    entries[#entries+1]={id=chord.id,contexts=chord.contexts,states={'editor'},command=false,
+      default={scan=chord.scans[1],extended=false,mods=4}}
+  end
 end
 return entries

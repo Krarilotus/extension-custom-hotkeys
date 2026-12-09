@@ -28,6 +28,8 @@ local assignGroup=ffi.cast('void (__thiscall *)(void *,int,int)',A.assignGroup)
 local tribeUnit=ffi.cast('int (__thiscall *)(void *,int,int)',A.tribeUnit)
 local deselect=ffi.cast('void (__thiscall *)(void *)',A.submitDeselect)
 local clearSelection=ffi.cast('void (__thiscall *)(void *)',A.clearLocalSelection)
+local sendTaunt=A.sendTaunt and ffi.cast('void (__cdecl *)(int)',A.sendTaunt)
+local tauntReply=A.tauntReply and ffi.cast('void (__thiscall *)(void *)',A.tauntReply)
 local function lord(id)
   if id<1 or id>(A.unitCapacity-1) then return nil end
   local offset=id*0x490
@@ -127,6 +129,14 @@ function M.new(scene,view,pointer,pointerClick)
     -- This is the native W/Q/E submission wrapper, not the direct stance setter.
     -- It queues type 0x46 through GameSynchronyState::queueCommand exactly once.
     stance=function(tribe,value) stance(ffi.cast('void *',A.tribes),tribe,value) end,
+    -- The original F-key taunt case: address every player, queue the taunt
+    -- through the chat panel's taunt button, and in skirmish let the AI lords
+    -- answer every taunt but 6.
+    taunt=function(taunt,synchronyMode)
+      for player=0,7 do write(A.tauntRecipients+player*4,1) end
+      sendTaunt(taunt)
+      if synchronyMode==99 and taunt~=6 then tauntReply(ffi.cast('void *',A.tauntReplyOwner)) end
+    end,
   })
 end
 return M

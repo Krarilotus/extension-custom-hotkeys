@@ -27,7 +27,8 @@ def test_control_catalog_has_unique_semantics_and_no_authoring_or_raw_dispatch(l
       local slide=Context.resolve(facts('game.build.slide'))
       slide.panel='20:0'
       assert(Context.allows(catalog.actions['grid.slot.1'],slide))
-      for _,id in ipairs({'camera.pan.up','target.confirm','game.quicksave',
+      assert(Context.allows(catalog.actions['camera.pan.up'],slide))
+      for _,id in ipairs({'target.confirm','game.quicksave',
           'unit.stance.defensive','menu.next','game.menu.activate'}) do
         assert(not Context.allows(catalog.actions[id],slide),id)
       end
